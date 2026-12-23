@@ -1,0 +1,2634 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HÓA HỌC 12 — HK1 • Sở GD&amp;ĐT Lạng Sơn</title>
+  <style>
+    :root {
+      --bg-lock: #090d16;
+      --bg: #0b0f19;
+      --card: #131b2e;
+      --card-2: #1a243d;
+      --border: #24304a;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --cyan: #22d3ee;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --warn: #f59e0b;
+      --purple: #a855f7;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select { font-family: inherit; color: inherit; outline: none; }
+    button { cursor: pointer; border: none; background: none; }
+    .hidden { display: none !important; }
+
+    /* =========================================================================
+       LOCK SCREEN (MÀN HÌNH KHÓA MẬT KHẨU)
+       ========================================================================= */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at 50% 30%, #111b2e 0%, var(--bg-lock) 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lock-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 30px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .lock-flask {
+      width: 68px;
+      height: 76px;
+      margin: 0 auto 14px;
+      filter: drop-shadow(0 0 12px rgba(34, 197, 94, 0.45));
+    }
+
+    .lock-title {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: var(--text);
+    }
+
+    .lock-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .lock-founders {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .lock-prompt {
+      margin-top: 24px;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--ok);
+      text-shadow: 0 0 16px rgba(34, 197, 94, 0.35);
+    }
+
+    .lock-form {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lock-input {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: var(--bg-lock);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      text-align: center;
+      transition: border-color 0.2s;
+    }
+    .lock-input:focus { border-color: var(--ok); }
+    .lock-input.err { border-color: var(--err); }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .shake { animation: shakeX 0.36s ease; }
+
+    .lock-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--ok), #16a34a);
+      color: #052e16;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .lock-btn:hover { filter: brightness(1.08); }
+
+    .lock-msg {
+      min-height: 22px;
+      margin-top: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .lock-msg.ok { color: #4ade80; text-shadow: 0 0 10px rgba(74, 222, 128, 0.5); }
+    .lock-msg.err { color: #f87171; }
+
+    /* =========================================================================
+       HEADER & NAVIGATION
+       ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 9px; cursor: pointer; min-width: 0; }
+    .brand-tag {
+      background: linear-gradient(135deg, var(--accent), var(--ok));
+      color: #090d16;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 5px 8px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 15px; color: var(--text); }
+    .brand-sub { font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .topbar-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .tabs-desktop {
+      display: none;
+      gap: 4px;
+      background: var(--card);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn { padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--muted); }
+    .tab-btn.active { background: var(--accent); color: #090d16; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      gap: 4px;
+    }
+    .bnav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 4px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      gap: 2px;
+    }
+    .bnav-btn.active { color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .bnav-ico { font-size: 16px; line-height: 1; }
+
+    .main-wrap { max-width: 900px; margin: 0 auto; padding: 16px 14px 86px; }
+    .app-footer {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px 14px 90px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (min-width: 740px) {
+      .tabs-desktop { display: flex; }
+      .bottom-nav { display: none; }
+      .main-wrap { padding-bottom: 32px; }
+      .app-footer { padding-bottom: 28px; }
+    }
+
+    /* =========================================================================
+       LAYOUT, CARDS & BUTTONS
+       ========================================================================= */
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .between { justify-content: space-between; }
+    .wrap { flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .card-official {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), var(--card));
+    }
+    .card-accent {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.09), var(--card));
+    }
+
+    .h2 { font-size: 16px; font-weight: 800; color: var(--text); }
+    .h3 { font-size: 15px; font-weight: 700; color: var(--text); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .small { font-size: 12px; }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.3px;
+      margin-bottom: 6px;
+    }
+    .badge-warn { background: rgba(245, 158, 11, 0.16); color: var(--warn); border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-blue { background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-ok { background: rgba(34, 197, 94, 0.14); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .stat-val { font-size: 17px; font-weight: 800; color: var(--accent); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 40px;
+    }
+    .btn-primary { background: var(--accent); color: #090d16; }
+    .btn-primary:hover { background: #7dd3fc; }
+    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: #3b4f7a; }
+    .btn-ok { background: var(--ok); color: #052e16; }
+    .btn-warn { background: var(--warn); color: #090d16; }
+    .btn-danger { background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .icon-btn {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { border-color: #3b4f7a; }
+
+    .pill-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .pill-row::-webkit-scrollbar { display: none; }
+    .pill {
+      flex-shrink: 0;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.active { background: var(--accent); border-color: var(--accent); color: #090d16; }
+
+    .count-input {
+      width: 78px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .count-input:focus { border-color: var(--accent); }
+
+    /* =========================================================================
+       HEISENBERG LAB RANK, QUOTES & BADGES
+       ========================================================================= */
+    .rank-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(34, 197, 94, 0.05), var(--card));
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .flask-wrap { width: 64px; height: 74px; flex-shrink: 0; }
+    @keyframes bubbleRise {
+      0% { transform: translateY(0); opacity: 0.9; }
+      100% { transform: translateY(-24px); opacity: 0; }
+    }
+    .flask-bubble-1 { animation: bubbleRise 2.2s infinite ease-in; }
+    .flask-bubble-2 { animation: bubbleRise 2.8s 0.7s infinite ease-in; }
+    .flask-bubble-3 { animation: bubbleRise 1.9s 1.2s infinite ease-in; }
+
+    .xp-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-top: 7px;
+    }
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--ok));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .quote-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      cursor: pointer;
+    }
+    .quote-card:hover { border-color: rgba(56, 189, 248, 0.45); background: var(--card-2); }
+    .quote-text { font-size: 13.5px; font-weight: 600; color: var(--text); flex: 1; }
+
+    .badges-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (min-width: 640px) { .badges-row { grid-template-columns: repeat(6, 1fr); } }
+    .mini-badge {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 6px;
+      text-align: center;
+      opacity: 0.38;
+      filter: grayscale(0.8);
+    }
+    .mini-badge.unlocked {
+      opacity: 1;
+      filter: none;
+      border-color: rgba(34, 197, 94, 0.55);
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.12), var(--card));
+    }
+    .mini-badge-ico { font-size: 20px; line-height: 1.1; }
+    .mini-badge-name { font-size: 11px; font-weight: 700; margin-top: 4px; color: var(--text); }
+
+    /* =========================================================================
+       ACCORDION & KNOWLEDGE (TAB 3)
+       ========================================================================= */
+    .acc-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .acc-head {
+      width: 100%;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .acc-head:hover { background: var(--card-2); }
+    .acc-arrow { color: var(--accent); font-size: 13px; }
+    .acc-body { padding: 0 16px 16px; border-top: 1px solid var(--border); font-size: 14px; color: #dbe4f0; }
+    .k-sub { font-size: 12px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.4px; margin: 14px 0 6px; }
+    .k-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .k-list li { padding-left: 14px; position: relative; }
+    .k-list li::before { content: "•"; position: absolute; left: 0; color: var(--accent); font-weight: 900; }
+    .k-table-wrap { overflow-x: auto; margin-top: 8px; }
+    .k-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .k-table th, .k-table td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--border); }
+    .k-table th { color: var(--muted); background: var(--bg); font-weight: 700; }
+    .search-inp {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .search-inp:focus { border-color: var(--accent); }
+    .trap-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .trap-list li {
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      font-size: 13px;
+    }
+
+    /* =========================================================================
+       ZEN FOCUS MODE (CHỈ HIỆN CÂU HỎI & ĐÁP ÁN)
+       ========================================================================= */
+    .zen-shell {
+      max-width: 720px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 0 14px;
+    }
+    .zen-top {
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      gap: 6px;
+    }
+    .zen-timer { margin-left: 6px; color: var(--warn); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+    .zen-streak {
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .zen-streak.s5 { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.45); }
+    .zen-streak.s10 { background: rgba(34, 197, 94, 0.18); color: #86efac; border-color: rgba(34, 197, 94, 0.45); }
+
+    .zen-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 20px 0;
+    }
+    .zen-q {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.55;
+      color: var(--text);
+      margin-bottom: 16px;
+      white-space: pre-line;
+    }
+    .svg-box {
+      margin: 0 0 16px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+    .svg-box svg { max-width: 100%; height: auto; }
+
+    .opt-list { display: flex; flex-direction: column; gap: 10px; }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.45;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #3b4f7a; background: var(--card-2); }
+    .opt-btn.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+    .opt-btn.correct { border-color: var(--ok); background: rgba(34, 197, 94, 0.14); color: #dcfce7; }
+    .opt-btn.wrong { border-color: var(--err); background: rgba(239, 68, 68, 0.14); color: #fee2e2; }
+    .opt-key {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--card-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .opt-btn.selected .opt-key { background: var(--accent); color: #090d16; }
+    .opt-btn.correct .opt-key { background: var(--ok); color: #052e16; }
+    .opt-btn.wrong .opt-key { background: var(--err); color: #fff; }
+
+    .tf-row {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (min-width: 560px) { .tf-row { flex-direction: row; align-items: center; justify-content: space-between; } }
+    .tf-row.correct { border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.08); }
+    .tf-row.wrong { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.08); }
+    .tf-text { font-size: 15px; flex: 1; }
+    .tf-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-btn {
+      flex: 1;
+      min-width: 68px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .tf-btn.sel-t { background: var(--ok); border-color: var(--ok); color: #052e16; }
+    .tf-btn.sel-f { background: var(--err); border-color: var(--err); color: #fff; }
+
+    .p3-input {
+      width: 100%;
+      padding: 15px 16px;
+      font-size: 20px;
+      font-weight: 700;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .p3-input:focus { border-color: var(--accent); }
+    .p3-input.correct { border-color: var(--ok); color: #86efac; }
+    .p3-input.wrong { border-color: var(--err); color: #fca5a5; }
+
+    .exp-box {
+      margin-top: 16px;
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      color: #cbd5e1;
+      white-space: pre-line;
+      line-height: 1.6;
+    }
+    .exp-head { font-weight: 800; color: var(--accent); margin-bottom: 4px; display: block; }
+
+    .zen-foot {
+      padding: 12px 0 calc(14px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* =========================================================================
+       MODAL, DRAWER, TOAST, MEME BANNER & CONFETTI
+       ========================================================================= */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.74);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .modal-body { padding: 16px; overflow-y: auto; font-size: 14px; color: #cbd5e1; }
+    .modal-foot { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .toggle-btn {
+      min-width: 56px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .toggle-btn.on { background: var(--ok); border-color: var(--ok); color: #052e16; }
+    .set-select {
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .q-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .q-cell {
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .q-cell.done { background: rgba(56, 189, 248, 0.2); border-color: rgba(56, 189, 248, 0.55); color: var(--accent); }
+    .q-cell.cur { background: var(--accent); border-color: var(--accent); color: #090d16; }
+
+    .micro-toast-wrap {
+      position: fixed;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    @keyframes microIn {
+      0% { opacity: 0; transform: translateY(-8px) scale(0.95); }
+      15% { opacity: 1; transform: translateY(0) scale(1); }
+      85% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-6px) scale(0.97); }
+    }
+    .micro-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      animation: microIn 1.35s ease forwards;
+    }
+    .micro-pill.ok { border-color: var(--ok); color: #86efac; }
+    .micro-pill.err { border-color: var(--err); color: #fca5a5; }
+
+    @keyframes memePop {
+      0% { transform: scale(0.92) rotate(-1.5deg); opacity: 0; }
+      55% { transform: scale(1.03) rotate(1deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .meme-banner {
+      padding: 18px 16px;
+      border-radius: 14px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.16), rgba(168, 85, 247, 0.16), rgba(56, 189, 248, 0.16));
+      border: 2px solid #ec4899;
+      box-shadow: 0 0 22px rgba(236, 72, 153, 0.28);
+      animation: memePop 0.42s ease-out;
+    }
+    .meme-title {
+      font-size: clamp(34px, 9vw, 52px);
+      font-weight: 900;
+      letter-spacing: 3px;
+      line-height: 1.1;
+      background: linear-gradient(90deg, #ff4d6d, #f59e0b, #22c55e, #38bdf8, #c084fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-transform: uppercase;
+    }
+    .meme-sub { margin-top: 8px; font-size: 13px; font-weight: 700; color: #f9a8d4; }
+
+    .confetti-box { position: fixed; inset: 0; pointer-events: none; z-index: 70; overflow: hidden; }
+    @keyframes crystalFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(520deg); opacity: 0; }
+    }
+    .crystal-piece {
+      position: absolute;
+      top: -16px;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      animation: crystalFall 2.3s ease-in forwards;
+    }
+
+    .rev-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .rev-item.ok { border-left: 4px solid var(--ok); }
+    .rev-item.err { border-left: 4px solid var(--err); }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       MÀN HÌNH KHÓA MẬT KHẨU (MẶC ĐỊNH HIỆN KHI MỞ WEB)
+       ========================================================================= -->
+  <section id="lock-screen" class="lock-screen">
+    <div class="lock-box">
+      <div class="lock-flask">
+        <svg viewBox="0 0 64 78" width="68" height="76" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="lockFlaskClip">
+              <path d="M24 8h16v18l16 38a8 8 0 0 1-7.4 11H15.4A8 8 0 0 1 8 64l16-38V8z"/>
+            </clipPath>
+          </defs>
+          <g clip-path="url(#lockFlaskClip)">
+            <rect x="0" y="42" width="64" height="40" fill="#22c55e" fill-opacity="0.7"/>
+            <rect x="0" y="40" width="64" height="4" fill="#38bdf8"/>
+            <circle class="flask-bubble-1" cx="24" cy="64" r="2.4" fill="#dcfce7"/>
+            <circle class="flask-bubble-2" cx="38" cy="66" r="2" fill="#e0f2fe"/>
+          </g>
+          <path d="M24 8h16v18l16 38a8 8 0 0 1-7.4 11H15.4A8 8 0 0 1 8 64l16-38V8z" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linejoin="round"/>
+          <line x1="20" y1="8" x2="44" y2="8" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="lock-title">HÓA HỌC 12 — HK1</div>
+      <div class="lock-sub">Chuẩn Ma trận Sở GD&amp;ĐT Lạng Sơn</div>
+      <div class="lock-founders">Đồng sáng lập: Hoàng Quang Chiến &amp; Heisenberg</div>
+
+      <div class="lock-prompt">Say my name</div>
+
+      <form id="lock-form" class="lock-form" autocomplete="off">
+        <input id="lock-input" type="text" class="lock-input" autocomplete="off" spellcheck="false" placeholder="Nhập đáp án để mở khóa..." />
+        <button type="submit" class="lock-btn">Mở khóa</button>
+      </form>
+      <div id="lock-msg" class="lock-msg"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       ỨNG DỤNG CHÍNH (ẨN HOÀN TOÀN KHI CHƯA MỞ KHÓA)
+       ========================================================================= -->
+  <div id="app-main" class="hidden">
+    <header id="app-header" class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" data-action="tab" data-val="exams">
+          <span class="brand-tag">⚗️ H12</span>
+          <div style="min-width:0">
+            <div class="brand-title">HÓA 12 — HK1</div>
+            <div class="brand-sub">⚗️ Đồng sáng lập: Hoàng Quang Chiến &amp; Heisenberg</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <nav class="tabs-desktop">
+            <button class="tab-btn" data-action="tab" data-val="exams" data-tab="exams">Luyện đề</button>
+            <button class="tab-btn" data-action="tab" data-val="chapters" data-tab="chapters">Chương &amp; Dạng bài</button>
+            <button class="tab-btn" data-action="tab" data-val="knowledge" data-tab="knowledge">Kiến thức &amp; Công thức</button>
+          </nav>
+          <button class="icon-btn" data-action="lock-app" title="Khóa màn hình">🔒 Khóa</button>
+          <button class="icon-btn" data-action="open-settings" title="Cài đặt nhanh">⚙</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="app-root"></main>
+
+    <footer id="app-footer" class="app-footer">
+      ⚗️ <b>HÓA HỌC 12 — HK1 • Chuẩn Ma trận Sở GD&amp;ĐT Lạng Sơn</b> — Đồng sáng lập: <b>Hoàng Quang Chiến &amp; Heisenberg</b>
+    </footer>
+
+    <nav id="app-bnav" class="bottom-nav">
+      <button class="bnav-btn" data-action="tab" data-val="exams" data-tab="exams"><span class="bnav-ico">📝</span><span>Luyện đề</span></button>
+      <button class="bnav-btn" data-action="tab" data-val="chapters" data-tab="chapters"><span class="bnav-ico">🎯</span><span>Chương &amp; Dạng</span></button>
+      <button class="bnav-btn" data-action="tab" data-val="knowledge" data-tab="knowledge"><span class="bnav-ico">📘</span><span>Kiến thức</span></button>
+    </nav>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal-bg" class="modal-bg" data-action="close-modal-bg">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="modal-title">Thông báo</span>
+        <button class="icon-btn" data-action="close-modal">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-foot" class="modal-foot"></div>
+    </div>
+  </div>
+
+  <!-- TOAST & CONFETTI -->
+  <div id="micro-toast-wrap" class="micro-toast-wrap"></div>
+  <div id="confetti-box" class="confetti-box"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      'use strict';
+
+      /*************************************************************************
+       * 1. HÌNH VẼ SVG NỘI TUYẾN
+       *************************************************************************/
+      const SVG_DETERGENT = '<svg viewBox="0 0 460 110" width="460" height="110" xmlns="http://www.w3.org/2000/svg"><polyline points="20,62 42,46 64,62 86,46 108,62 130,46 152,62 174,46 196,62 218,46 240,62 262,46 286,58" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="8" y="82" fill="#94a3b8" font-size="11" font-family="system-ui">CH₃</text><text x="112" y="92" fill="#94a3b8" font-size="11" font-family="system-ui">Mạch 12C (C₁₂H₂₅–)</text><polygon points="286,58 310,44 334,58 334,84 310,98 286,84" fill="none" stroke="#38bdf8" stroke-width="2.5"/><circle cx="310" cy="71" r="14" fill="none" stroke="#38bdf8" stroke-width="2"/><line x1="334" y1="58" x2="362" y2="58" stroke="#f59e0b" stroke-width="2.5"/><text x="368" y="63" fill="#f59e0b" font-size="15" font-weight="700" font-family="system-ui">SO₃Na</text><text x="292" y="28" fill="#94a3b8" font-size="11" font-family="system-ui">Vòng benzene (6C)</text></svg>';
+
+      const SVG_ELECTROPHORESIS = '<svg viewBox="0 0 380 115" width="380" height="115" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="25" width="340" height="65" rx="8" fill="#0b0f19" stroke="#24304a" stroke-width="2"/><rect x="26" y="33" width="36" height="49" rx="6" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2"/><text x="44" y="64" text-anchor="middle" fill="#38bdf8" font-size="22" font-weight="800" font-family="system-ui">−</text><rect x="318" y="33" width="36" height="49" rx="6" fill="rgba(239,68,68,0.16)" stroke="#ef4444" stroke-width="2"/><text x="336" y="64" text-anchor="middle" fill="#ef4444" font-size="22" font-weight="800" font-family="system-ui">+</text><line x1="190" y1="28" x2="190" y2="87" stroke="#94a3b8" stroke-dasharray="4 4" stroke-width="1.5"/><circle cx="190" cy="58" r="12" fill="#1a243d" stroke="#f59e0b" stroke-width="2"/><text x="190" y="62" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="800" font-family="system-ui">X</text><line x1="172" y1="58" x2="96" y2="58" stroke="#22c55e" stroke-width="3"/><polygon points="96,51 82,58 96,65" fill="#22c55e"/><text x="190" y="16" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700" font-family="system-ui">Môi trường pH = 6 (X di chuyển về cực âm ⊖)</text></svg>';
+
+      const SVG_GLUCOSE_RING = '<svg viewBox="0 0 340 100" width="340" height="100" xmlns="http://www.w3.org/2000/svg"><polygon points="60,38 95,20 130,38 130,72 95,90 60,72" fill="none" stroke="#38bdf8" stroke-width="2.2"/><rect x="87" y="12" width="16" height="16" fill="#131b2e"/><text x="95" y="25" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="800">O</text><text x="136" y="42" fill="#22d3ee" font-size="11" font-weight="700">C1–OH (hemiacetal)</text><text x="14" y="42" fill="#94a3b8" font-size="11">C5–CH₂OH (C6)</text><text x="95" y="59" text-anchor="middle" fill="#e5e7eb" font-size="11" font-weight="700">α / β-glucose</text></svg>';
+
+      const SVG_NICOTINE = '<svg viewBox="0 0 280 140" width="280" height="140" xmlns="http://www.w3.org/2000/svg"><polygon points="40,55 75,35 110,55 110,95 75,115 40,95" fill="none" stroke="#38bdf8" stroke-width="2.5"/><line x1="48" y1="59" x2="48" y2="91" stroke="#38bdf8" stroke-width="2"/><line x1="75" y1="44" x2="102" y2="59" stroke="#38bdf8" stroke-width="2"/><line x1="82" y1="104" x2="103" y2="91" stroke="#38bdf8" stroke-width="2"/><rect x="65" y="106" width="20" height="18" fill="#131b2e"/><text x="75" y="121" text-anchor="middle" fill="#f59e0b" font-size="16" font-weight="800">N</text><line x1="110" y1="55" x2="150" y2="55" stroke="#38bdf8" stroke-width="2.5"/><polygon points="150,55 172,22 214,32 222,74 184,88" fill="none" stroke="#38bdf8" stroke-width="2.5"/><rect x="174" y="77" width="20" height="18" fill="#131b2e"/><text x="184" y="92" text-anchor="middle" fill="#f59e0b" font-size="16" font-weight="800">N</text><line x1="184" y1="96" x2="184" y2="116" stroke="#f59e0b" stroke-width="2.5"/><text x="184" y="132" text-anchor="middle" fill="#e5e7eb" font-size="14" font-weight="700">CH₃</text></svg>';
+
+      const SVG_GALVANI = '<svg viewBox="0 0 420 165" width="420" height="165" xmlns="http://www.w3.org/2000/svg"><rect x="30" y="65" width="120" height="82" rx="6" fill="rgba(56,189,248,0.08)" stroke="#38bdf8" stroke-width="2"/><rect x="270" y="65" width="120" height="82" rx="6" fill="rgba(34,197,94,0.08)" stroke="#22c55e" stroke-width="2"/><rect x="65" y="42" width="16" height="88" rx="3" fill="#94a3b8" stroke="#e5e7eb" stroke-width="1.5"/><rect x="339" y="42" width="16" height="88" rx="3" fill="#f59e0b" stroke="#fde68a" stroke-width="1.5"/><polyline points="73,42 73,18 347,18 347,42" fill="none" stroke="#38bdf8" stroke-width="2.2"/><circle cx="210" cy="18" r="13" fill="#131b2e" stroke="#22d3ee" stroke-width="2"/><text x="210" y="22" text-anchor="middle" fill="#22d3ee" font-size="12" font-weight="800">V</text><polygon points="244,12 256,18 244,24" fill="#22d3ee"/><text x="155" y="13" fill="#22d3ee" font-size="11" font-weight="700">e⁻ →</text><path d="M120 90 V52 H300 V90" fill="none" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round"/><path d="M120 90 V52 H300 V90" fill="none" stroke="#131b2e" stroke-width="6" stroke-linecap="round"/><text x="210" y="45" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">Cầu muối (KCl)</text><text x="90" y="138" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="700">Zn²⁺ (dd)</text><text x="330" y="138" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">Cu²⁺ (dd)</text><text x="73" y="160" text-anchor="middle" fill="#e5e7eb" font-size="11" font-weight="800">Anode (−) Zn</text><text x="347" y="160" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="800">Cathode (+) Cu</text></svg>';
+
+      const SVG_HEISENBERG_ICON = '<svg viewBox="0 0 64 64" width="44" height="44" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="30" fill="#1a243d" stroke="#22c55e" stroke-width="2"/><path d="M12 24h40v4H12z" fill="#090d16"/><path d="M20 24l3-12h18l3 12z" fill="#090d16" stroke="#22c55e" stroke-width="1.2"/><rect x="17" y="30" width="13" height="8" rx="2" fill="#090d16" stroke="#38bdf8" stroke-width="1.5"/><rect x="34" y="30" width="13" height="8" rx="2" fill="#090d16" stroke="#38bdf8" stroke-width="1.5"/><line x1="30" y1="33" x2="34" y2="33" stroke="#38bdf8" stroke-width="1.8"/><path d="M24 44c3 3 13 3 16 0" fill="none" stroke="#e5e7eb" stroke-width="2.2" stroke-linecap="round"/><path d="M27 48h10l-2 5h-6z" fill="#090d16"/></svg>';
+
+      function buildFlaskSvg(pct) {
+        const clamped = Math.max(8, Math.min(100, pct));
+        const liquidY = 74 - (clamped * 0.44);
+        return '<svg viewBox="0 0 64 78" width="64" height="74" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="flaskClip"><path d="M24 8h16v18l16 38a8 8 0 0 1-7.4 11H15.4A8 8 0 0 1 8 64l16-38V8z"/></clipPath></defs><g clip-path="url(#flaskClip)"><rect x="0" y="' + liquidY.toFixed(1) + '" width="64" height="78" fill="#38bdf8" fill-opacity="0.72"/><rect x="0" y="' + (liquidY - 2).toFixed(1) + '" width="64" height="4" fill="#22c55e"/><circle class="flask-bubble-1" cx="24" cy="64" r="2.4" fill="#e0f2fe"/><circle class="flask-bubble-2" cx="38" cy="66" r="2" fill="#dcfce7"/><circle class="flask-bubble-3" cx="31" cy="68" r="1.8" fill="#bae6fd"/></g><path d="M24 8h16v18l16 38a8 8 0 0 1-7.4 11H15.4A8 8 0 0 1 8 64l16-38V8z" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/><line x1="20" y1="8" x2="44" y2="8" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/></svg>';
+      }
+
+      /*************************************************************************
+       * 2. CẤP BẬC, MEME QUOTES & HUY HIỆU
+       *************************************************************************/
+      const RANKS = [
+        { lv: 1, min: 0, name: 'Lv.1 Học việc 🧪' },
+        { lv: 2, min: 100, name: 'Lv.2 Pha chế ⚗️' },
+        { lv: 3, min: 250, name: 'Lv.3 Jesse 🧢' },
+        { lv: 4, min: 500, name: 'Lv.4 Chuyên gia ⚡' },
+        { lv: 5, min: 900, name: 'Lv.5 Vua Hóa 12 🏆' },
+        { lv: 6, min: 1500, name: 'Lv.6 HEISENBERG 99.1% PURE 🕶️' }
+      ];
+
+      const MEME_QUOTES = [
+        'Say my name: Ester – Lipid!',
+        'Độ tinh khiết 99,1% không đến từ việc lướt điện thoại đâu bro!',
+        'Cẩn thận bẫy Sở Lạng Sơn: cứ thấy "tất cả" hay "luôn luôn" là phải soi kỹ!',
+        'Thủy phân nỗi lười ngay đi, 10 câu nữa là lên trình!',
+        'Jesse! Chúng ta cần phải ôn chương Carbohydrate!',
+        'Đừng để mất gốc Hóa như đứt liên kết peptide!',
+        'Aniline không làm đổi màu quỳ tím — quên câu này là mất điểm oan đấy!',
+        'Saccharose không tráng bạc, còn Maltose thì CÓ! Nhớ kỹ nhé!',
+        'Dipeptide không có phản ứng màu biuret đâu nhé, đừng để Sở lừa!',
+        'pH < pI về cực âm, pH > pI về cực dương — thuộc lòng câu thần chú này!',
+        'PET là polyester, KHÔNG phải polyamide. Sai câu này là nổ ống nghiệm!',
+        'H₂SO₄ đặc 98% làm than hóa saccharose, tuyệt đối không thay H₂SO₄ 10%!',
+        'Trong glucose mạch vòng, –OH hemiacetal nằm ở C1, không phải C6!',
+        'Pin Galvani: Anode (−), Cathode (+). Điện phân: Đổi dấu cực!',
+        'Mỗi câu đúng là +10 XP tinh thể xanh, cày lên Heisenberg nào!',
+        '10 câu nhanh chỉ mất vài phút, nhưng cứu cả bảng điểm HK1!',
+        'Thí nghiệm xà phòng hóa: xà phòng nổi lên là chất rắn trắng xốp nhé!',
+        'Bạn không cần thiên tài để đạt 9+, chỉ cần làm hết 5 đề trong này!'
+      ];
+
+      const BADGES_DEF = [
+        { id: 'first', ico: '🧪', name: 'Mở bát', desc: 'Hoàn thành 1 bài bất kỳ' },
+        { id: 'hot5', ico: '🔥', name: 'Tay nóng', desc: 'Chuỗi đúng 5 câu' },
+        { id: 'unstoppable10', ico: '⚡', name: 'Bất bại', desc: 'Chuỗi đúng 10 câu' },
+        { id: 'speed', ico: '⏱', name: 'Tốc độ', desc: 'TB < 45s/câu và >= 7đ' },
+        { id: 'pure9', ico: '💎', name: '99.1% Pure', desc: 'Đạt >= 9.0đ bài >= 20 câu' },
+        { id: 'grinder50', ico: '📚', name: 'Trâu cày', desc: 'Làm tổng >= 50 câu' }
+      ];
+
+      const OK_TOASTS = ['🧪 Chuẩn bài!', '⚡ Bén thế!', '💎 Tinh khiết!', '🕶️ 99,1% Pure!', '🔥 Quá mượt!'];
+      const ERR_TOASTS = ['💀 Nổ nhẹ ống nghiệm! Xem giải thích nhé!', '👀 Dính bẫy Sở rồi, nhớ câu này!', '🧪 Lệch công thức chút xíu!'];
+
+      /*************************************************************************
+       * 3. KHO 5 ĐỀ CHUẨN (140 CÂU)
+       *************************************************************************/
+      const EXAMS = [
+        {
+          id: 'ls-2526',
+          official: true,
+          badge: 'ĐỀ CHÍNH THỨC SỞ LẠNG SƠN • 2025–2026',
+          title: 'Đề 1: Chính thức Sở Lạng Sơn 2025–2026 (Mã 123)',
+          sub: '28 câu • 50 phút • Chuẩn 100% đề thi thật',
+          part1: [
+            { id: 'ls25-1-1', ch: 3, q: 'Chất nào sau đây thuộc loại amine?', opts: ['CH₃COOH', 'C₂H₅NH₂', 'CH₃COOC₂H₅', 'CH₃CH₂OH'], ans: 1, exp: 'C₂H₅NH₂ là ethylamine, chứa nhóm chức –NH₂ gắn với gốc hydrocarbon nên thuộc loại amine.' },
+            { id: 'ls25-1-2', ch: 3, tags: ['nhan_biet'], q: 'Khi thủy phân không hoàn toàn pentapeptide X, thu được hỗn hợp sản phẩm trong đó có tripeptide Gly-Gly-Val và hai dipeptide Gly-Ala, Ala-Gly. Chất X có công thức cấu tạo là', opts: ['Gly-Ala-Gly-Gly-Val', 'Gly-Ala-Gly-Ala-Val', 'Gly-Ala-Val-Gly-Gly', 'Gly-Gly-Val-Ala-Gly'], ans: 0, exp: 'Ghép các mảnh chồng lấn: Gly-Ala + Ala-Gly → Gly-Ala-Gly; ghép tiếp với Gly-Gly-Val → Gly-Ala-Gly-Gly-Val.' },
+            { id: 'ls25-1-3', ch: 1, tags: ['hieu_suat'], q: 'Methyl butanoate là một ester có mùi táo. Khi đun nóng hỗn hợp 17,6 gam butanoic acid và 4,8 gam methyl alcohol với xúc tác H₂SO₄ đặc, thu được m gam methyl butanoate. Biết hiệu suất phản ứng đạt 75%. Giá trị của m là', opts: ['18,765', '11,475', '15,300', '24,586'], ans: 1, exp: 'n(C₃H₇COOH) = 17,6 / 88 = 0,20 mol; n(CH₃OH) = 4,8 / 32 = 0,15 mol (thiếu).\nn(ester) = 0,15 × 75% = 0,1125 mol ⇒ m = 0,1125 × 102 = 11,475 g.' },
+            { id: 'ls25-1-4', ch: 1, q: 'Cho các chất X, Z, T là một trong số các chất (không theo thứ tự): propan-1-ol, acetic acid, methyl formate. Nhiệt độ sôi lần lượt: X = 31,5°C; Z = 118,2°C; T = 97,2°C. Phát biểu nào sau đây KHÔNG đúng?', opts: ['Chỉ có Z tác dụng được với dung dịch NaOH', 'Có thể sử dụng phương pháp chưng cất để tách X ra khỏi hỗn hợp X và T', 'Dung dịch Z có khả năng làm quỳ tím chuyển màu đỏ', 'Z, T tan tốt trong nước'], ans: 0, exp: 'X = methyl formate (31,5°C) < T = propan-1-ol (97,2°C) < Z = acetic acid (118,2°C). A sai vì cả X (ester) và Z (acid) đều tác dụng với NaOH.' },
+            { id: 'ls25-1-5', ch: 3, tags: ['nhan_biet'], q: 'Cho các phát biểu sau:\n(a) Ở điều kiện thường, methylamine là chất khí, dễ tan trong nước.\n(b) Dung dịch aniline làm đổi màu quỳ tím.\n(c) Khi nấu canh cua, hiện tượng riêu cua nổi lên trên là do sự đông tụ protein.\n(d) Trong phân tử dipeptide Ala-Gly có 3 nguyên tử oxygen.\nSố phát biểu đúng là', opts: ['1', '3', '4', '2'], ans: 1, exp: 'Đúng: (a), (c), (d). Sai: (b) vì aniline không làm đổi màu quỳ tím. ⇒ 3 phát biểu đúng.' },
+            { id: 'ls25-1-6', ch: 3, tags: ['nhan_biet'], q: 'Dãy nào dưới đây gồm các chất đều có khả năng tác dụng với Cu(OH)₂?', opts: ['Ethyl alcohol và Lys-Val-Ala', 'Glucose và Gly-Ala', 'Fructose và Gly-Ala', 'Glucose và Gly-Ala-Gly'], ans: 3, exp: 'Glucose tạo dung dịch xanh lam; Gly-Ala-Gly là tripeptide cho phản ứng màu biuret tím. Dipeptide Gly-Ala không có phản ứng màu biuret.' },
+            { id: 'ls25-1-7', ch: 2, tags: ['nhan_biet'], q: 'Nhỏ vài giọt dung dịch iodine vào dung dịch nào sau đây thấy xuất hiện màu xanh tím?', opts: ['Glucose', 'Lòng trắng trứng', 'Saccharose', 'Hồ tinh bột'], ans: 3, exp: 'Iodine (I₂) nhận biết hồ tinh bột (tạo màu xanh tím).' },
+            { id: 'ls25-1-8', ch: 1, q: 'Tripalmitin là chất béo no, ở trạng thái rắn. Công thức hóa học của tripalmitin là', opts: ['(C₁₇H₃₁COO)₃C₃H₅', '(C₁₅H₃₁COO)₃C₃H₅', '(C₁₇H₃₃COO)₃C₃H₅', '(C₁₇H₃₅COO)₃C₃H₅'], ans: 1, exp: 'Palmitic acid là C₁₅H₃₁COOH ⇒ tripalmitin là (C₁₅H₃₁COO)₃C₃H₅.' },
+            { id: 'ls25-1-9', ch: 3, q: 'α-Amino acid X có phân tử khối bằng 75 amu. Tên gọi của X là', opts: ['glycine', 'lysine', 'alanine', 'valine'], ans: 0, exp: 'Glycine (H₂N–CH₂–COOH) có M = 75 amu.' },
+            { id: 'ls25-1-10', ch: 4, q: 'Polymer nào sau đây có thành phần chỉ gồm hai nguyên tố carbon và hydrogen?', opts: ['Polystyrene (PS)', 'Tơ nitron (tơ olon)', 'Poly(methyl methacrylate) (PMMA)', 'Poly(phenol formaldehyde) (PPF)'], ans: 0, exp: 'PS có mắt xích (–CH₂–CH(C₆H₅)–) chỉ gồm C và H.' },
+            { id: 'ls25-1-11', ch: 1, q: 'Khi đun nóng chất X có công thức phân tử C₄H₈O₂ với dung dịch NaOH thu được C₂H₅COONa. Công thức cấu tạo của X là', opts: ['C₂H₅COOCH₃', 'CH₃COOC₂H₅', 'CH₃COOCH₃', 'CH₃COOC₃H₇'], ans: 0, exp: 'Thu được C₂H₅COONa ⇒ X là C₂H₅COOCH₃.' },
+            { id: 'ls25-1-12', ch: 4, q: 'Tinh bột, cellulose đều thuộc loại polymer ...(1)... Phản ứng thủy phân tinh bột, cellulose trong môi trường acid hoặc enzyme thuộc loại phản ứng ...(2)... polymer. Nội dung phù hợp lần lượt là', opts: ['thiên nhiên, tăng mạch', 'tổng hợp, giữ nguyên mạch', 'bán tổng hợp, cắt mạch', 'thiên nhiên, cắt mạch'], ans: 3, exp: 'Tinh bột và cellulose là polymer thiên nhiên; thủy phân là phản ứng cắt mạch polymer.' },
+            { id: 'ls25-1-13', ch: 2, tags: ['hieu_suat'], q: 'Ethyl alcohol được điều chế bằng cách lên men tinh bột: (C₆H₁₀O₅)ₙ → C₆H₁₂O₆ → 2C₂H₅OH. Để điều chế 100 lít ethyl alcohol 40° cần m kg nguyên liệu (chứa 50% tinh bột, còn lại tạp chất trơ). Biết hiệu suất cả quá trình là 46%, khối lượng riêng của ethyl alcohol nguyên chất là 0,8 g/mL. Giá trị của m là', opts: ['490', '245', '980', '122,5'], ans: 1, exp: 'V(C₂H₅OH) = 100 × 40% = 40 L ⇒ m(C₂H₅OH) = 32 kg.\nm(tinh bột) = (32 × 162) / (92 × 0,46) ≈ 122,5 kg.\nNguyên liệu chứa 50% tinh bột ⇒ m = 122,5 / 0,5 = 245 kg.' },
+            { id: 'ls25-1-14', ch: 4, q: 'Poly(vinyl chloride) (PVC) được tổng hợp từ monomer nào sau đây?', opts: ['H₂N[CH₂]₅COOH', 'CH₂=CH–CN', 'CH₂=CHCl', 'CH₂=CH₂'], ans: 2, exp: 'PVC tổng hợp từ vinyl chloride CH₂=CHCl.' },
+            { id: 'ls25-1-15', ch: 4, q: 'Một số biện pháp xử lí rác thải nhựa:\n(a) Tái chế và tái sử dụng đồ nhựa đã dùng.\n(b) Đốt rác thải nhựa.\n(c) Chôn lấp rác thải nhựa.\n(d) Phân loại rác thải tại nguồn.\nBiện pháp giúp giảm thiểu rác thải nhựa, hạn chế ô nhiễm môi trường là', opts: ['(b), (c)', '(a), (d)', '(a), (b)', '(c), (d)'], ans: 1, exp: 'Tái chế, tái sử dụng và phân loại rác tại nguồn giúp giảm rác thải nhựa an toàn.' },
+            { id: 'ls25-1-16', ch: 2, tags: ['nhan_biet'], q: 'Có một số nhận xét về carbohydrate:\n(a) Saccharose, tinh bột và cellulose đều có thể bị thủy phân.\n(b) Glucose, fructose, saccharose đều tác dụng được với Cu(OH)₂ và có khả năng tráng bạc.\n(c) Tinh bột và cellulose là đồng phân cấu tạo của nhau.\n(d) Phân tử cellulose cấu tạo bởi nhiều đơn vị α-glucose.\nSố nhận xét đúng là', opts: ['2', '3', '4', '1'], ans: 3, exp: 'Chỉ có (a) đúng. (b) sai vì saccharose không tráng bạc; (c) sai vì hệ số n khác nhau; (d) sai vì cellulose gồm β-glucose.' },
+            { id: 'ls25-1-17', ch: 2, q: 'Glucose có công thức phân tử là', opts: ['C₃H₆O₃', '(C₆H₁₀O₅)ₙ', 'C₆H₁₂O₆', 'C₁₂H₂₂O₁₁'], ans: 2, exp: 'Glucose là monosaccharide có công thức phân tử C₆H₁₂O₆.' },
+            { id: 'ls25-1-18', ch: 3, tags: ['nhan_biet'], q: 'Kết quả thí nghiệm các dung dịch X, Y, Z, T:\n• X làm quỳ tím chuyển đỏ\n• Y tác dụng dung dịch I₂ cho màu xanh tím\n• Z tác dụng AgNO₃/NH₃ tạo kết tủa Ag\n• T tác dụng Cu(OH)₂ tạo màu tím\nX, Y, Z, T lần lượt là', opts: ['acetic acid, albumin, tinh bột, glucose', 'albumin, tinh bột, glucose, acetic acid', 'acetic acid, tinh bột, glucose, albumin', 'acetic acid, tinh bột, albumin, glucose'], ans: 2, exp: 'X = acetic acid; Y = tinh bột; Z = glucose; T = albumin.' }
+          ],
+          part2: [
+            {
+              id: 'ls25-2-1', ch: 1, q: 'Cho phản ứng: X + Y ⇌ CH₃COOC₂H₅ + H₂O (xúc tác H₂SO₄ đặc, t°).',
+              stmts: [
+                { t: 'Ester CH₃COOC₂H₅ có tên là methyl acetate.', a: false },
+                { t: 'Chất Y có tên thay thế là ethanol.', a: true },
+                { t: 'Giấm ăn là dung dịch chứa chất X với nồng độ từ 2% đến 5%.', a: true },
+                { t: 'Phản ứng trên thuộc loại phản ứng xà phòng hóa.', a: false }
+              ],
+              exp: 'a) Sai: Tên đúng là ethyl acetate.\nb) Đúng: Y là C₂H₅OH.\nc) Đúng: X là CH₃COOH.\nd) Sai: Đây là phản ứng ester hóa.'
+            },
+            {
+              id: 'ls25-2-2', ch: 4, q: 'Tơ capron được tổng hợp từ caprolactam: n caprolactam → (–HN–[CH₂]₅–CO–)ₙ (1).',
+              stmts: [
+                { t: 'Trong phản ứng (1), các phân tử monomer bị mở vòng.', a: true },
+                { t: 'Tơ capron là tơ bán tổng hợp.', a: false },
+                { t: 'Tơ capron có các nhóm –CO–NH– nên kém bền trong dung dịch kiềm mạnh.', a: true },
+                { t: 'Khối lượng một đoạn mạch tơ capron là 17176 amu. Số lượng mắt xích là 130.', a: false }
+              ],
+              exp: 'a) Đúng.\nb) Sai: Tơ capron là tơ tổng hợp.\nc) Đúng.\nd) Sai: M(mắt xích) = 113 ⇒ n = 17176 / 113 = 152.'
+            },
+            {
+              id: 'ls25-2-3', ch: 2, tags: ['thi_nghiem'], q: 'Thí nghiệm thủy phân saccharose:\nBước 1: 5 mL saccharose 2% + 1 mL H₂SO₄ 10%, đun nóng.\nBước 2: Thêm từ từ bột NaHCO₃ đến ngừng thoát khí.\nBước 3: Cho vào ống nghiệm có Cu(OH)₂/NaOH đun nóng thu kết tủa đỏ gạch.',
+              stmts: [
+                { t: 'Ở bước 1, xảy ra phản ứng thủy phân saccharose.', a: true },
+                { t: 'Ở bước 2, vai trò của NaHCO₃ là trung hòa dung dịch H₂SO₄.', a: true },
+                { t: 'Kết quả thí nghiệm chứng minh saccharose có tính chất của nhóm –CH=O.', a: false },
+                { t: 'Có thể thay dung dịch H₂SO₄ 10% bằng H₂SO₄ 98% để tăng tốc độ phản ứng.', a: false }
+              ],
+              exp: 'a) Đúng.\nb) Đúng.\nc) Sai: Kết tủa đỏ gạch do glucose/fructose sau thủy phân.\nd) Sai: H₂SO₄ đặc 98% làm than hóa saccharose.'
+            },
+            {
+              id: 'ls25-2-4', ch: 3, tags: ['dien_di'], q: 'Glutamic acid: HOOC–CH₂–CH₂–CH(NH₂)–COOH có điểm đẳng điện pI = 3,2 (pH < pI tồn tại dạng cation; pH > pI tồn tại dạng anion).',
+              stmts: [
+                { t: 'Glutamic acid thuộc loại hợp chất hữu cơ tạp chức, chứa hai loại nhóm chức.', a: true },
+                { t: 'Dung dịch glutamic acid làm quỳ tím chuyển màu xanh.', a: false },
+                { t: 'Glutamic acid tác dụng với NaOH theo tỉ lệ số mol tối đa là 1:1.', a: false },
+                { t: 'Trong dung dịch pH = 6 có thể tách hỗn hợp glutamic acid (pI = 3,2) và lysine (pI = 9,7) bằng phương pháp điện di.', a: true }
+              ],
+              exp: 'a) Đúng.\nb) Sai: Làm quỳ hóa đỏ.\nc) Sai: Tác dụng NaOH tỉ lệ 1:2.\nd) Đúng: Ở pH = 6, Glu là anion về cực dương, Lys là cation về cực âm.'
+            }
+          ],
+          part3: [
+            { id: 'ls25-3-1', ch: 1, svg: SVG_DETERGENT, q: 'Một loại chất giặt rửa tổng hợp có thành phần chính là muối sodium dodecylbenzenesulfonate CH₃–[CH₂]₁₁–C₆H₄–SO₃Na (hình dưới). Phần kị nước trong muối trên có bao nhiêu nguyên tử carbon?', ans: '18', exp: 'Mạch 12C + vòng benzene 6C = 18 nguyên tử C.' },
+            { id: 'ls25-3-2', ch: 4, tags: ['hieu_suat'], q: 'Một loại cao su Buna-N chứa 10,45% N về khối lượng, tổng hợp từ buta-1,3-diene và acrylonitrile. Tỉ lệ số mắt xích buta-1,3-diene và acrylonitrile là bao nhiêu? (Làm tròn đến hàng phần mười).', ans: '1.5', exp: '%N = 14 / (54k + 53) = 0,1045 ⇒ k ≈ 1,5.' },
+            { id: 'ls25-3-3', ch: 2, q: 'Trong mật ong, carbohydrate có hàm lượng nhiều nhất (~40%) tạo vị ngọt sắc là fructose. Phân tử khối của fructose (theo amu) là bao nhiêu?', ans: '180', exp: 'Fructose C₆H₁₂O₆ ⇒ M = 180 amu.' },
+            { id: 'ls25-3-4', ch: 3, q: 'Cho các chất: ethylamine, tripalmitin, glucose và Ala-Gly. Có bao nhiêu chất tham gia phản ứng thủy phân?', ans: '2', exp: 'Tripalmitin và Ala-Gly bị thủy phân ⇒ 2 chất.' },
+            { id: 'ls25-3-5', ch: 4, q: 'Trong các polymer sau: (1) sợi bông, (2) tơ nitron, (3) tơ tằm, (4) tơ nylon-6,6. Liệt kê tơ tổng hợp theo số thứ tự tăng dần (ví dụ: 124, 24...).', ans: '24', exp: 'Tơ tổng hợp gồm (2) tơ nitron và (4) tơ nylon-6,6 ⇒ 24.' },
+            { id: 'ls25-3-6', ch: 3, q: 'Phân tích nguyên tố amine X: %C = 61,02%; %H = 15,25%; %N = 23,73%. Phổ MS cho M = 59. Tổng số nguyên tử trong X là bao nhiêu?', ans: '13', exp: 'CTPT C₃H₉N ⇒ 3 + 9 + 1 = 13 nguyên tử.' }
+          ]
+        },
+        {
+          id: 'ls-2425',
+          official: true,
+          badge: 'ĐỀ CHÍNH THỨC SỞ LẠNG SƠN • 2024–2025',
+          title: 'Đề 2: Chính thức Sở Lạng Sơn 2024–2025 (Mã 347)',
+          sub: '28 câu • 50 phút • Chuẩn 100% đề thi thật',
+          part1: [
+            { id: 'ls24-1-1', ch: 2, q: 'Đun nóng 150 mL dung dịch glucose 0,2M với lượng dư dung dịch AgNO₃/NH₃. Sau phản ứng hoàn toàn thu được a gam Ag. Giá trị của a là', opts: ['1,62', '6,48', '1,08', '3,24'], ans: 1, exp: 'n(glucose) = 0,03 mol ⇒ n(Ag) = 0,06 mol ⇒ m = 6,48 g.' },
+            { id: 'ls24-1-2', ch: 3, tags: ['dien_di'], svg: SVG_ELECTROPHORESIS, q: 'Cho hình vẽ mô tả sự di chuyển của amino acid X trong môi trường pH = 6 dưới tác dụng của điện trường: chất X di chuyển về phía cực âm (⊖). X có thể là', opts: ['Lysine', 'Alanine', 'Glutamic acid', 'Glycine'], ans: 0, exp: 'Về cực âm ⇒ cation (+) ở pH = 6 ⇒ pI > 6 ⇒ Lysine (pI = 9,7).' },
+            { id: 'ls24-1-3', ch: 4, q: 'Chất nào sau đây thuộc polymer thiên nhiên?', opts: ['Poly(vinyl chloride)', 'Tơ nylon-6,6', 'Tơ tằm', 'Tơ nitron'], ans: 2, exp: 'Tơ tằm là polymer thiên nhiên.' },
+            { id: 'ls24-1-4', ch: 2, q: 'Chất nào sau đây bị thủy phân khi đun nóng trong môi trường acid?', opts: ['Glucose', 'Glycerol', 'Fructose', 'Cellulose'], ans: 3, exp: 'Cellulose bị thủy phân tạo glucose.' },
+            { id: 'ls24-1-5', ch: 3, q: 'Chất nào sau đây thuộc loại amine bậc một?', opts: ['CH₃–NH–CH₃', 'CH₃–NH–C₂H₅', '(CH₃)₃N', 'C₂H₅–NH₂'], ans: 3, exp: 'C₂H₅–NH₂ là amine bậc một.' },
+            { id: 'ls24-1-6', ch: 3, q: 'Phát biểu nào sau đây đúng?', opts: ['Các polymer sử dụng làm tơ đều tổng hợp từ phản ứng trùng hợp', 'Các chất béo lỏng là các triglyceride tạo từ glycerol và các acid béo no', 'Thủy phân hoàn toàn disaccharide và polysaccharide đều thu được sản phẩm duy nhất là glucose', 'Ở điều kiện thường, các amino acid là chất rắn và thường tan tốt trong nước'], ans: 3, exp: 'D đúng vì amino acid tồn tại dạng ion lưỡng cực.' },
+            { id: 'ls24-1-7', ch: 3, tags: ['dien_di'], q: 'Hợp chất A là một α-amino acid. Phổ MS của ester B (điều chế từ A và ethanol) xuất hiện peak ion phân tử [M]⁺ có m/z = 117. Phát biểu nào sau đây đúng?', opts: ['Cho A tác dụng ethanol (xt HCl, t°), ester tạo thành tồn tại ở dạng ClH₃NCH₂CH₂COOC₂H₅', 'Tên bán hệ thống của A là α-aminopropionic acid', 'Trong môi trường acid mạnh (pH = 1–2), A tồn tại chủ yếu ở dạng anion, di chuyển về cực dương', 'Trong CTCT của B không có nhóm methylene (–CH₂–)'], ans: 1, exp: 'M(B) = M(A) + 28 = 117 ⇒ M(A) = 89 ⇒ A là Alanine (α-aminopropionic acid).' },
+            { id: 'ls24-1-8', ch: 1, q: 'Kết quả phân tích nguyên tố ester đơn chức X: %C = 60%, %H = 8%, còn lại %O; phổ MS có m/z = 100. Biết X tạo từ alcohol Y mạch không nhánh và carboxylic acid Z mạch phân nhánh. Điều khẳng định SAI là', opts: ['X là monomer sản xuất thủy tinh hữu cơ', 'X làm mất màu dung dịch bromine', 'Từ Y có thể điều chế trực tiếp acetic acid bằng một phản ứng', 'X có CTPT C₅H₈O₂ và tên gọi là ethyl acrylate'], ans: 3, exp: 'X là methyl methacrylate CH₂=C(CH₃)COOCH₃ ⇒ D sai.' },
+            { id: 'ls24-1-9', ch: 3, q: 'H₂N–CH₂–COOH có thể tác dụng với các dung dịch', opts: ['NaCl, NaOH', 'HNO₃, KNO₃', 'Na₂SO₄, HNO₃', 'HCl, NaOH'], ans: 3, exp: 'Glycine lưỡng tính tác dụng cả HCl và NaOH.' },
+            { id: 'ls24-1-10', ch: 4, q: 'Poly(ethylene terephthalate) (PET) điều chế từ terephthalic acid và ethylene glycol. Phát biểu SAI là', opts: ['PET thuộc loại polyamide', 'Phản ứng tổng hợp PET thuộc loại phản ứng trùng ngưng', 'Tơ chế tạo từ PET thuộc loại tơ tổng hợp', 'Trong một mắt xích PET, phần trăm khối lượng carbon là 62,5%'], ans: 0, exp: 'A sai: PET thuộc loại polyester.' },
+            { id: 'ls24-1-11', ch: 4, q: 'Chất nào sau đây KHÔNG phải là chất dẻo?', opts: ['Polystyrene', 'Polyacrylonitrile', 'Poly(vinyl chloride)', 'Polyethylene'], ans: 1, exp: 'Polyacrylonitrile dùng làm tơ nitron.' },
+            { id: 'ls24-1-12', ch: 3, q: 'Hợp chất nào sau đây thuộc loại protein?', opts: ['Albumin', 'Saccharose', 'Cellulose', 'Triglyceride'], ans: 0, exp: 'Albumin (lòng trắng trứng) là protein.' },
+            { id: 'ls24-1-13', ch: 1, q: 'Thành phần chính của chất giặt rửa tổng hợp thường là', opts: ['muối sodium alkylsulfate hoặc alkylbenzene sulfonate', 'muối sodium của acid vô cơ', 'glycerol và ethylene glycol', 'muối sodium, potassium của acid béo'], ans: 0, exp: 'Muối sodium alkylsulfate hoặc alkylbenzene sulfonate.' },
+            { id: 'ls24-1-14', ch: 2, tags: ['thi_nghiem'], q: 'Thí nghiệm tráng gương của glucose (AgNO₃ 1% + NH₃ 5% đến trong suốt + glucose 2%, đun cách thủy 60–70°C). Nhận định nào sau đây SAI?', opts: ['Có thể thay thế dung dịch NH₃ bằng dung dịch NaOH', 'Sau bước 2, dung dịch thu được là thuốc thử Tollens', 'Sau bước 4, thành ống nghiệm sáng bóng như gương', 'Trong phản ứng trên, glucose đóng vai trò chất khử'], ans: 0, exp: 'A sai: Không thể thay NH₃ bằng NaOH.' },
+            { id: 'ls24-1-15', ch: 4, q: 'Polypropylene (PP) được tổng hợp từ monomer nào?', opts: ['CH₂=CH₂', 'C₆H₅OH và HCHO', 'CH₃–CH=CH₂', 'CH₂=CH–CN'], ans: 2, exp: 'Trùng hợp propylene CH₃–CH=CH₂.' },
+            { id: 'ls24-1-16', ch: 2, tags: ['nhan_biet'], q: 'Kết quả thí nghiệm các dung dịch X, Y, Z, T:\n• T làm quỳ tím chuyển xanh\n• Y tạo kết tủa Ag với [Ag(NH₃)₂]OH\n• X, Y, T đều tạo dung dịch xanh lam với Cu(OH)₂\n• Z tạo kết tủa trắng với nước bromine\nX, Y, Z, T lần lượt là', opts: ['Saccharose, aniline, glucose, ethylamine', 'Aniline, ethylamine, saccharose, glucose', 'Saccharose, glucose, aniline, ethylamine', 'Ethylamine, glucose, saccharose, aniline'], ans: 2, exp: 'X = saccharose; Y = glucose; Z = aniline; T = ethylamine.' },
+            { id: 'ls24-1-17', ch: 1, q: 'Mùi thơm của chuối chín là ester CH₃COOCH₂CH₂CH(CH₃)₂. Tên gọi của X là', opts: ['benzyl acetate', 'isoamyl acetate', 'propyl acetate', 'isopropyl acetate'], ans: 1, exp: 'Isoamyl acetate.' },
+            { id: 'ls24-1-18', ch: 2, q: 'Tinh thể rắn X không màu, vị ngọt, dễ tan trong nước, nhiều trong cây mía, củ cải đường. Trong công nghiệp X chuyển hóa thành Y dùng để tráng gương, tráng ruột phích. X và Y lần lượt là', opts: ['glucose và saccharose', 'glucose và fructose', 'saccharose và glucose', 'saccharose và tinh bột'], ans: 2, exp: 'X là saccharose; Y là glucose.' }
+          ],
+          part2: [
+            {
+              id: 'ls24-2-1', ch: 2, svg: SVG_GLUCOSE_RING, q: 'Glucose có một dạng mạch hở và hai dạng mạch vòng (α-glucose và β-glucose) chuyển hóa qua lại lẫn nhau:',
+              stmts: [
+                { t: 'Ở dạng mạch hở, phân tử glucose có 5 nhóm hydroxy và 1 nhóm aldehyde, CTCT HOCH₂[CHOH]₄CH=O.', a: true },
+                { t: 'Nhóm –OH ở vị trí carbon số 6 trong glucose dạng mạch vòng gọi là –OH hemiacetal.', a: false },
+                { t: 'Ở dạng mạch vòng, nhóm –OH hemiacetal của glucose tác dụng với methanol (HCl khan) tạo methyl glycoside.', a: true },
+                { t: 'Trong máu người trưởng thành, khỏe mạnh lúc đói có nồng độ glucose khoảng 4,4–7,2 mmol/L (80–130 mg/dL).', a: true }
+              ],
+              exp: 'a) Đúng.\nb) Sai: –OH hemiacetal ở C1.\nc) Đúng.\nd) Đúng.'
+            },
+            {
+              id: 'ls24-2-2', ch: 4, q: 'Polymer thường được tổng hợp theo phương pháp trùng hợp và trùng ngưng:',
+              stmts: [
+                { t: 'Trùng hợp là quá trình kết hợp nhiều phân tử nhỏ giống nhau hay tương tự nhau (monomer) tạo phân tử lớn (polymer).', a: true },
+                { t: 'Trùng ngưng ε-aminocaproic acid thu được polycaproamide.', a: true },
+                { t: 'Poly(methyl methacrylate) được điều chế bằng phản ứng trùng hợp methyl methacrylate.', a: true },
+                { t: 'Poly(vinyl chloride), tơ nitron, polybuta-1,3-diene, tơ nylon-6,6 đều điều chế bằng phản ứng trùng hợp.', a: false }
+              ],
+              exp: 'a) Đúng.\nb) Đúng.\nc) Đúng.\nd) Sai: Tơ nylon-6,6 điều chế bằng trùng ngưng.'
+            },
+            {
+              id: 'ls24-2-3', ch: 1, tags: ['thi_nghiem'], q: 'Thí nghiệm xà phòng hóa chất béo:\nBước 1: 2 mL dầu thực vật + 4–5 mL NaOH 40% trong bát sứ.\nBước 2: Đun sôi nhẹ, khuấy đều, thỉnh thoảng thêm nước cất.\nBước 3: Thêm 10–30 mL NaCl bão hòa, để nguội, tách phần dung dịch và chất rắn.',
+              stmts: [
+                { t: 'Ở bước 2, xảy ra phản ứng thủy phân chất béo trong môi trường base.', a: true },
+                { t: 'Dung dịch thu được sau bước 3 có khả năng hòa tan Cu(OH)₂.', a: true },
+                { t: 'Sau phản ứng, xà phòng tạo thành ở dạng lỏng, khi cho dung dịch NaCl bão hòa vào, xà phòng nhẹ hơn nên nổi lên trên.', a: false },
+                { t: 'Trong công nghiệp, phản ứng xà phòng hóa chất béo được ứng dụng sản xuất xà phòng và glycerol.', a: true }
+              ],
+              exp: 'a) Đúng.\nb) Đúng: Chứa glycerol.\nc) Sai: Xà phòng tách ra dạng chất rắn trắng xốp.\nd) Đúng.'
+            },
+            {
+              id: 'ls24-2-4', ch: 3, svg: SVG_NICOTINE, q: 'Nicotine là amine rất độc có nhiều trong khói thuốc lá (công thức cấu tạo ở hình dưới):',
+              stmts: [
+                { t: 'Công thức phân tử của nicotine là C₁₀H₁₆N₂.', a: false },
+                { t: 'Nicotine là một amine đơn chức bậc một.', a: false },
+                { t: 'Trong phân tử nicotine, nguyên tử nitrogen trong vòng 5 cạnh còn 1 cặp electron chưa liên kết.', a: true },
+                { t: 'Phần trăm về khối lượng nitrogen trong nicotine là 8,64%.', a: false }
+              ],
+              exp: 'a) Sai: C₁₀H₁₄N₂ (M = 162).\nb) Sai: Amine hai chức bậc ba.\nc) Đúng.\nd) Sai: %N = (28/162)×100% = 17,28%.'
+            }
+          ],
+          part3: [
+            { id: 'ls24-3-1', ch: 4, q: 'Phân tử khối của một đoạn mạch PVC là 35000. Số lượng mắt xích trong đoạn mạch PVC là bao nhiêu?', ans: '560', exp: 'n = 35000 / 62,5 = 560.' },
+            { id: 'ls24-3-2', ch: 1, q: 'Cho biết phân tử khối của ethyl acetate (theo amu) là bao nhiêu?', ans: '88', exp: 'CH₃COOC₂H₅ ⇒ M = 88 amu.' },
+            { id: 'ls24-3-3', ch: 2, tags: ['hieu_suat'], q: 'Lượng ethanol thu được từ 1 tấn củ sắn khô (chứa 38% tinh bột) pha chế được V lít xăng E5 (5% ethanol). Biết hiệu suất cả quá trình là 81%, D(ethanol) = 0,8 g/mL. Tính V (làm tròn phần nguyên).', ans: '4370', exp: 'm(tb) = 380 kg ⇒ m(et) = 380 × (92/162) × 0,81 = 174,8 kg ⇒ V(et) = 218,5 L ⇒ V(E5) = 218,5 / 0,05 = 4370 lít.' },
+            { id: 'ls24-3-4', ch: 3, q: 'Cho các chất: methylamine, glycine, alanine, acetic acid, glutamic acid. Có bao nhiêu chất phản ứng được với dung dịch HCl?', ans: '4', exp: '4 chất (trừ acetic acid).' },
+            { id: 'ls24-3-5', ch: 2, q: 'Cho 6 carbohydrate: glucose, fructose, maltose, saccharose, tinh bột và cellulose. Có bao nhiêu carbohydrate thuộc loại polysaccharide?', ans: '2', exp: '2 chất: tinh bột và cellulose.' },
+            { id: 'ls24-3-6', ch: 3, q: 'Glutamic acid có CTPT C₅H₉NO₄ (M = 147). Phần trăm khối lượng carbon trong glutamic acid là a% (làm tròn đến hàng phần mười). Tính a.', ans: '40.8', exp: '%C = (60 / 147) × 100% ≈ 40,8%.' }
+          ]
+        },
+        {
+          id: 'de-3',
+          title: 'Đề 3: THPT Văn Lãng — Lạng Sơn (2026–2027)',
+          sub: '28 câu • 50 phút • Gắn ngữ cảnh thực tiễn đời sống',
+          part1: [
+            { id: 'd3-1-1', ch: 1, q: 'Trong sản xuất nước hoa, một số ester được dùng làm chất tạo hương. Đặc điểm cấu tạo chung của ester đơn chức, no, mạch hở là', opts: ['có nhóm –COO– liên kết với hai gốc hydrocarbon', 'có nhóm –OH liên kết trực tiếp với nguyên tử C', 'có nhóm –CHO trong phân tử', 'chỉ chứa liên kết đôi C=C'], ans: 0, exp: 'Ester có nhóm chức –COO–.' },
+            { id: 'd3-1-2', ch: 1, q: 'Dầu thực vật để lâu ngoài không khí có thể xuất hiện mùi ôi. Nguyên nhân chủ yếu là do chất béo không no', opts: ['bị thủy phân hoàn toàn thành glycerol', 'bị oxygen trong không khí oxi hóa', 'bị khử thành alcohol', 'phản ứng với nitrogen tạo muối'], ans: 1, exp: 'O₂ oxi hóa chậm liên kết đôi C=C tạo peroxide gây mùi ôi.' },
+            { id: 'd3-1-3', ch: 1, q: 'Khi giặt quần áo dính dầu mỡ, xà phòng giúp làm sạch chủ yếu vì phân tử xà phòng', opts: ['làm tăng khối lượng riêng của dầu mỡ', 'có phần kị nước và phần ưa nước, giúp nhũ hóa dầu mỡ', 'phân hủy hoàn toàn cellulose trong vải', 'chuyển dầu mỡ thành chất khí'], ans: 1, exp: 'Phần kị nước bám vào vết dầu mỡ, phần ưa nước hướng ra nước giúp nhũ hóa.' },
+            { id: 'd3-1-4', ch: 2, q: 'Quả nho chín và mật ong có vị ngọt. Loại carbohydrate phổ biến có trong các nguyên liệu này và có công thức phân tử C₆H₁₂O₆ là', opts: ['tinh bột', 'cellulose', 'glucose', 'saccharose'], ans: 2, exp: 'Glucose (C₆H₁₂O₆).' },
+            { id: 'd3-1-5', ch: 2, q: 'Trong cơ thể người, glucose là nguồn cung cấp năng lượng quan trọng. Phát biểu nào sau đây đúng về glucose?', opts: ['Là disaccharide', 'Có thể tham gia phản ứng tráng bạc', 'Không hòa tan trong nước', 'Không có nhóm chức carbonyl ở dạng mạch hở'], ans: 1, exp: 'Glucose có nhóm –CHO ở dạng mạch hở nên tráng bạc được.' },
+            { id: 'd3-1-6', ch: 2, q: 'Đường mía chủ yếu chứa saccharose. Khi thủy phân hoàn toàn saccharose trong môi trường acid, thu được', opts: ['glucose và fructose', 'hai phân tử glucose', 'glucose và galactose', 'glycerol và acid béo'], ans: 0, exp: 'Saccharose thủy phân tạo glucose và fructose.' },
+            { id: 'd3-1-7', ch: 2, tags: ['thi_nghiem'], q: 'Khi nhỏ dung dịch iodine vào hồ tinh bột, dung dịch chuyển sang màu xanh tím. Hiện tượng này được dùng để nhận biết', opts: ['cellulose', 'glucose', 'tinh bột', 'saccharose'], ans: 2, exp: 'Amylose hấp phụ I₂ tạo màu xanh tím.' },
+            { id: 'd3-1-8', ch: 2, tags: ['thi_nghiem'], q: 'Một mẫu mật ong được kiểm tra bằng thuốc thử Tollens và xuất hiện lớp bạc bám trên thành ống nghiệm. Chất có khả năng gây ra hiện tượng này là', opts: ['glucose', 'cellulose', 'saccharose', 'tinh bột'], ans: 0, exp: 'Glucose cho phản ứng tráng bạc.' },
+            { id: 'd3-1-9', ch: 3, q: 'Mùi khai của một số chất thải hữu cơ có liên quan đến amine. Công thức nào sau đây là methylamine?', opts: ['CH₃NH₂', 'CH₃NO₂', 'CH₃CONH₂', 'CH₃OH'], ans: 0, exp: 'CH₃NH₂ là methylamine.' },
+            { id: 'd3-1-10', ch: 3, tags: ['thi_nghiem'], q: 'Dung dịch methylamine làm quỳ tím ẩm', opts: ['hóa đỏ', 'hóa xanh', 'mất màu', 'không đổi màu trong mọi trường hợp'], ans: 1, exp: 'Alkylamine có tính base mạnh hơn NH₃ nên làm quỳ tím hóa xanh.' },
+            { id: 'd3-1-11', ch: 3, tags: ['thi_nghiem'], q: 'Khi cho nước bromine vào dung dịch aniline, hiện tượng quan sát được là', opts: ['không có hiện tượng', 'xuất hiện kết tủa trắng', 'xuất hiện khí không màu', 'dung dịch chuyển màu xanh'], ans: 1, exp: 'Tạo kết tủa trắng 2,4,6-tribromoaniline.' },
+            { id: 'd3-1-12', ch: 3, tags: ['dien_di'], q: 'Trong điện trường ở pH thấp hơn điểm đẳng điện, glycine chủ yếu', opts: ['chuyển về cực âm', 'chuyển về cực dương', 'không di chuyển vì trung hòa hoàn toàn', 'bị phân hủy thành nitrogen và carbon dioxide'], ans: 0, exp: 'Ở pH < pI, glycine nhận H⁺ tạo cation (+) nên chuyển về cực âm.' },
+            { id: 'd3-1-13', ch: 3, q: 'Khi đun nóng, lòng trắng trứng chuyển từ trong suốt sang trắng đục và đông lại. Đây là hiện tượng', opts: ['thủy phân protein', 'biến tính và đông tụ protein', 'trùng hợp amino acid', 'xà phòng hóa'], ans: 1, exp: 'Biến tính và đông tụ protein (bất thuận nghịch).' },
+            { id: 'd3-1-14', ch: 4, q: 'Monomer dùng để điều chế PVC bằng phản ứng trùng hợp là', opts: ['CH₂=CH₂', 'CH₂=CHCl', 'CH₂=CH–CH=CH₂', 'CH₂=CH–CH₃'], ans: 1, exp: 'Vinyl chloride CH₂=CHCl.' },
+            { id: 'd3-1-15', ch: 4, q: 'Biện pháp phù hợp nhất để giảm rác thải nhựa là', opts: ['đốt nhựa ngoài trời', 'chôn lấp mọi loại nhựa không phân loại', 'giảm sử dụng, tái sử dụng và phân loại để tái chế', 'thải nhựa xuống sông để phân tán'], ans: 2, exp: 'Giảm sử dụng, tái sử dụng và phân loại để tái chế.' },
+            { id: 'd3-1-16', ch: 4, q: 'Nylon-6,6 thuộc loại polymer nào?', opts: ['Polyamide', 'Polyolefin', 'Polyester', 'Polysaccharide'], ans: 0, exp: 'Nylon-6,6 thuộc loại polyamide.' },
+            { id: 'd3-1-17', ch: 4, q: 'Quá trình lưu hóa cao su có bản chất là', opts: ['cắt mạch polymer thành các phân tử nhỏ', 'tạo cầu nối sulfur giữa các mạch polymer', 'biến cao su thành monomer', 'hòa tan cao su trong nước'], ans: 1, exp: 'Tạo cầu nối disulfide –S–S– chuyển sang mạng không gian.' },
+            { id: 'd3-1-18', ch: 4, q: 'Sau khi đóng rắn, keo epoxy thường tạo thành', opts: ['polymer có mạng không gian', 'các phân tử khí đơn giản', 'dung dịch muối tan', 'hỗn hợp các monomer không phản ứng'], ans: 0, exp: 'Polymer có mạng không gian bền chắc.' }
+          ],
+          part2: [
+            {
+              id: 'd3-2-1', ch: 1, q: 'Xét các phát biểu về dầu ăn và chất béo:',
+              stmts: [
+                { t: 'Chất béo là triester của glycerol với các acid béo.', a: true },
+                { t: 'Hydrogen hóa dầu thực vật lỏng có thể chuyển một phần liên kết đôi C=C thành liên kết đơn, làm tăng độ rắn.', a: true },
+                { t: 'Phản ứng xà phòng hóa chất béo tạo glycerol và muối của acid béo.', a: true },
+                { t: 'Dầu ăn bị ôi hóa có thể do oxygen không khí tấn công các liên kết đôi trong gốc acid béo không no.', a: true }
+              ],
+              exp: 'Cả 4 ý a), b), c), d) đều đúng.'
+            },
+            {
+              id: 'd3-2-2', ch: 2, tags: ['dp_maltose'], q: 'Khảo sát một số loại đường và tinh bột:',
+              stmts: [
+                { t: 'Glucose và fructose đều có công thức phân tử C₆H₁₂O₆.', a: true },
+                { t: 'Saccharose có tính khử vì phân tử còn một nhóm hemiacetal tự do.', a: false },
+                { t: 'Thủy phân maltose thu được hai phân tử glucose.', a: true },
+                { t: 'Cellulose cho màu xanh tím đặc trưng khi tác dụng với dung dịch iodine.', a: false }
+              ],
+              exp: 'a) Đúng.\nb) Sai: Saccharose không còn –OH hemiacetal.\nc) Đúng: Maltose tạo từ 2 gốc glucose.\nd) Sai: Hồ tinh bột mới cho màu xanh tím với I₂.'
+            },
+            {
+              id: 'd3-2-3', ch: 3, q: 'Xét các phát biểu về protein:',
+              stmts: [
+                { t: 'Protein là những đại phân tử được cấu tạo từ một hay nhiều chuỗi polypeptide.', a: true },
+                { t: 'Liên kết peptide có dạng –CO–NH–.', a: true },
+                { t: 'Phản ứng màu biuret có thể dùng nhận biết protein hoặc peptide có ít nhất hai liên kết peptide.', a: true },
+                { t: 'Đun nóng thường làm protein biến tính và đông tụ; quá trình này luôn tạo lại protein ban đầu khi làm nguội.', a: false }
+              ],
+              exp: 'a) Đúng.\nb) Đúng.\nc) Đúng.\nd) Sai: Biến tính do nhiệt là bất thuận nghịch.'
+            },
+            {
+              id: 'd3-2-4', ch: 4, q: 'Xét các phát biểu về vật liệu polymer:',
+              stmts: [
+                { t: 'Polyethylene (PE) được điều chế bằng phản ứng trùng hợp ethylene.', a: true },
+                { t: 'Tơ capron thuộc loại tơ polyamide.', a: true },
+                { t: 'Cao su buna-S là sản phẩm đồng trùng hợp buta-1,3-diene với styrene.', a: true },
+                { t: 'Vật liệu composite chỉ gồm một polymer duy nhất, không có chất nền hay chất gia cường.', a: false }
+              ],
+              exp: 'a) Đúng.\nb) Đúng.\nc) Đúng.\nd) Sai: Composite gồm vật liệu nền polymer và vật liệu cốt.'
+            }
+          ],
+          part3: [
+            { id: 'd3-3-1', ch: 1, q: 'Một mẫu chất béo có 0,20 mol triglyceride. Khi xà phòng hóa hoàn toàn, số mol glycerol thu được là bao nhiêu?', ans: '0.2', exp: 'Tỉ lệ 1:1 ⇒ 0,2 mol.' },
+            { id: 'd3-3-2', ch: 2, q: 'Thủy phân hoàn toàn 0,15 mol saccharose trong môi trường acid. Tổng số mol monosaccharide thu được là bao nhiêu?', ans: '0.3', exp: '2 × 0,15 = 0,3 mol.' },
+            { id: 'd3-3-3', ch: 3, q: 'Một phân tử peptide mạch hở được tạo từ 4 gốc α-amino acid. Trong phân tử có bao nhiêu liên kết peptide?', ans: '3', exp: '4 − 1 = 3 liên kết.' },
+            { id: 'd3-3-4', ch: 4, q: 'Một mẫu polymer có khối lượng 28 000 g/mol, tạo thành từ ethylene (M = 28 g/mol). Hệ số polymer hóa là bao nhiêu?', ans: '1000', exp: '28000 / 28 = 1000.' },
+            { id: 'd3-3-5', ch: 1, q: 'Đốt cháy hoàn toàn 0,10 mol hợp chất hữu cơ X chỉ chứa C, H, O thu được 0,30 mol CO₂ và 0,40 mol H₂O. Biết M(X) = 60. Số nguyên tử oxygen trong X là bao nhiêu?', ans: '1', exp: 'C₃H₈O ⇒ 1 nguyên tử O.' },
+            { id: 'd3-3-6', ch: 3, q: 'Một amino acid có công thức H₂N–CH₂–COOH. Tổng số nguyên tử trong một phân tử amino acid này là bao nhiêu?', ans: '10', exp: 'C₂H₅NO₂ ⇒ 10 nguyên tử.' }
+          ]
+        },
+        {
+          id: 'de-4',
+          title: 'Đề 4: Chuyên sâu HK1 (Maltose, Đồng phân & Vở ghi)',
+          sub: '28 câu • Bẫy Maltose, đếm đp C₅/C₆, HNO₂, Protein + HNO₃ đặc',
+          part1: [
+            { id: 'd4-1-1', ch: 1, tags: ['dp_maltose'], q: 'Số đồng phân cấu tạo ester ứng với công thức phân tử C₅H₁₀O₂ là', opts: ['4', '6', '9', '12'], ans: 2, exp: 'R₁ + R₂ = 4C: (0+4)=4, (1+3)=2, (2+2)=1, (3+1)=2 ⇒ Tổng = 9 đồng phân.' },
+            { id: 'd4-1-2', ch: 1, tags: ['dp_maltose'], q: 'Số đồng phân cấu tạo ester ứng với công thức phân tử C₆H₁₂O₂ là', opts: ['14', '18', '20', '24'], ans: 2, exp: 'R₁ + R₂ = 5C: (0+5)=8, (1+4)=4, (2+3)=2, (3+2)=2, (4+1)=4 ⇒ Tổng = 20 đồng phân.' },
+            { id: 'd4-1-3', ch: 1, q: 'Thủy phân ester vinyl acetate (CH₃COOCH=CH₂) trong dung dịch NaOH đun nóng thu được sản phẩm là', opts: ['CH₃COONa và CH₂=CH–OH', 'CH₃COONa và CH₃CHO', 'CH₃COOH và CH₃CHO', 'HCOONa và CH₃CHO'], ans: 1, exp: 'CH₂=CH–OH không bền tự chuyển hóa thành aldehyde CH₃CHO.' },
+            { id: 'd4-1-4', ch: 1, q: 'Acid béo thiết yếu mà cơ thể người không tự tổng hợp được, cần bổ sung qua thức ăn (cá hồi, dầu thực vật...) là', opts: ['Acid béo no stearic', 'Acid béo không no omega-3 và omega-6', 'Acetic acid', 'Formic acid'], ans: 1, exp: 'Omega-3 và omega-6 là các acid béo không no thiết yếu.' },
+            { id: 'd4-1-5', ch: 2, tags: ['dp_maltose'], q: 'Trong hai disaccharide saccharose và maltose, phát biểu nào sau đây đúng?', opts: ['Cả hai đều không có phản ứng tráng bạc', 'Maltose có phản ứng tráng bạc và làm mất màu nước Br₂, còn saccharose thì không', 'Thủy phân hoàn toàn maltose thu được glucose và fructose', 'Saccharose được tạo từ 2 đơn vị α-glucose'], ans: 1, exp: 'Maltose còn 1 nhóm –OH hemiacetal tự do nên mở vòng được, có tính khử.' },
+            { id: 'd4-1-6', ch: 2, tags: ['dp_maltose'], q: 'Liên kết glycoside trong phân tử cellulose là', opts: ['α-1,4-glycoside', 'α-1,2-glycoside', 'β-1,4-glycoside', 'α-1,6-glycoside'], ans: 2, exp: 'Cellulose cấu tạo từ các đơn vị β-glucose nối qua liên kết β-1,4-glycoside.' },
+            { id: 'd4-1-7', ch: 2, tags: ['thi_nghiem', 'nhan_biet'], q: 'Thuốc thử nào sau đây có thể phân biệt được hai dung dịch glucose và fructose?', opts: ['Thuốc thử Tollens', 'Cu(OH)₂ ở nhiệt độ thường', 'Nước bromine (Br₂)', 'Dung dịch I₂'], ans: 2, exp: 'Glucose làm mất màu nước Br₂, còn fructose không phản ứng.' },
+            { id: 'd4-1-8', ch: 2, q: 'Cellulose tan được trong dung dịch nào sau đây?', opts: ['Nước nóng', 'Ethanol', 'Nước Schweizer [Cu(NH₃)₄](OH)₂', 'Dung dịch NaOH loãng'], ans: 2, exp: 'Cellulose tan trong nước Schweizer.' },
+            { id: 'd4-1-9', ch: 3, tags: ['dp_maltose'], q: 'Số đồng phân amine ứng với công thức phân tử C₃H₉N là', opts: ['2', '3', '4', '5'], ans: 2, exp: '2^(n−1) = 2² = 4 đồng phân.' },
+            { id: 'd4-1-10', ch: 3, q: 'Cho ethylamine tác dụng với HNO₂ ở nhiệt độ thường thu được sản phẩm hữu cơ và khí nào?', opts: ['Ethanol và khí N₂', 'Muối diazonium và H₂O', 'Acetic acid và NH₃', 'Ethyl chloride và N₂'], ans: 0, exp: 'Alkylamine bậc I + HNO₂ → Alcohol + N₂↑ + H₂O.' },
+            { id: 'd4-1-11', ch: 3, q: 'Cho aniline tác dụng với hỗn hợp HNO₂ và HCl ở 0–5°C thu được sản phẩm chính là', opts: ['Phenol và khí N₂', 'Muối benzenediazonium chloride C₆H₅N₂⁺Cl⁻', '2,4,6-tribromoaniline', 'Nitrobenzene'], ans: 1, exp: 'Amine thơm bậc I + HNO₂/HCl (0–5°C) → muối diazonium.' },
+            { id: 'd4-1-12', ch: 3, q: 'Để khử mùi tanh của cá (do các amine như trimethylamine gây ra), người ta thường dùng giấm ăn hoặc nước cốt chanh vì', opts: ['Acid tác dụng với amine tạo muối ammonium tan trong nước, dễ rửa trôi', 'Acid oxi hóa hoàn toàn amine thành CO₂', 'Acid làm đông tụ amine', 'Acid trùng hợp amine thành polymer'], ans: 0, exp: 'Acid hữu cơ tác dụng với amine tạo muối ammonium không mùi, tan trong nước.' },
+            { id: 'd4-1-13', ch: 3, tags: ['thi_nghiem', 'nhan_biet'], q: 'Nhỏ vài giọt dung dịch HNO₃ đặc vào lòng trắng trứng (albumin), hiện tượng quan sát được là', opts: ['Xuất hiện màu xanh tím', 'Xuất hiện chất rắn màu vàng', 'Dung dịch chuyển màu đỏ cam', 'Có khí không màu thoát ra'], ans: 1, exp: 'Phản ứng nitro hóa vòng thơm trong protein với HNO₃ đặc tạo kết tủa màu vàng.' },
+            { id: 'd4-1-14', ch: 3, q: 'Từ hai α-amino acid là Gly và Ala, số tripeptide mạch hở tối đa có thể tạo thành là', opts: ['4', '6', '8', '9'], ans: 2, exp: 'xⁿ = 2³ = 8 tripeptide.' },
+            { id: 'd4-1-15', ch: 3, q: 'Protein nào sau đây thuộc loại protein dạng cầu, tan được trong nước tạo dung dịch keo?', opts: ['Keratin (tóc, móng)', 'Fibroin (tơ tằm)', 'Collagen (da, gân)', 'Albumin (lòng trắng trứng)'], ans: 3, exp: 'Albumin và hemoglobin là protein dạng cầu.' },
+            { id: 'd4-1-16', ch: 4, q: 'Polymer nào sau đây thuộc loại polymer nhiệt rắn (khi đun nóng không nóng chảy mà bị phân hủy)?', opts: ['PE', 'PVC', 'PMMA', 'Nhựa PPF (phenol-formaldehyde)'], ans: 3, exp: 'PPF là polymer nhiệt rắn.' },
+            { id: 'd4-1-17', ch: 4, q: 'Keo dán epoxy gồm hai thành phần chính là hợp chất hữu cơ chứa hai nhóm epoxy ở hai đầu và', opts: ['nước cất', 'chất đóng rắn (thường là các amine)', 'dung dịch HCl đặc', 'tinh bột'], ans: 1, exp: 'Keo epoxy gồm nhựa epoxy + chất đóng rắn amine.' },
+            { id: 'd4-1-18', ch: 4, q: 'Vật liệu composite được tạo thành từ hai thành phần chính là', opts: ['chất dẻo và cao su', 'vật liệu nền (polymer) và vật liệu cốt (sợi hoặc hạt)', 'hai kim loại khác nhau', 'tơ thiên nhiên và chất màu'], ans: 1, exp: 'Composite gồm vật liệu nền polymer và vật liệu cốt (sợi/hạt).' }
+          ],
+          part2: [
+            {
+              id: 'd4-2-1', ch: 1, q: 'Xét phản ứng điều chế ester (ester hóa) và mẹo tính hiệu suất:',
+              stmts: [
+                { t: 'Để tăng hiệu suất phản ứng ester hóa, có thể lấy dư một trong hai chất đầu hoặc chưng cất tách ester ra khỏi hỗn hợp.', a: true },
+                { t: 'H₂SO₄ đặc vừa đóng vai trò xúc tác vừa hút nước làm chuyển dịch cân bằng theo chiều thuận.', a: true },
+                { t: 'Thêm đá bọt vào bình cầu giúp hỗn hợp sôi đều, tránh trào; thêm NaCl bão hòa sau phản ứng giúp ester tách lớp nhanh hơn.', a: true },
+                { t: 'Ester phenyl formate (HCOOC₆H₅) tác dụng với NaOH dư thu được 1 muối và 1 alcohol.', a: false }
+              ],
+              exp: 'a) Đúng.\nb) Đúng.\nc) Đúng.\nd) Sai: Ester của phenol tạo 2 muối và H₂O.'
+            },
+            {
+              id: 'd4-2-2', ch: 2, tags: ['dp_maltose'], q: 'So sánh cấu tạo và tính chất của Maltose và Saccharose:',
+              stmts: [
+                { t: 'Cả maltose và saccharose đều là disaccharide có công thức phân tử C₁₂H₂₂O₁₁ (M = 342).', a: true },
+                { t: 'Maltose gồm 2 đơn vị glucose nối qua liên kết α-1,4-glycoside, còn nhóm –OH hemiacetal tự do nên mở vòng được.', a: true },
+                { t: 'Saccharose gồm α-glucose và β-fructose nối qua liên kết α-1,2-glycoside nên không thể mở vòng.', a: true },
+                { t: 'Cả maltose và saccharose đều hòa tan Cu(OH)₂ tạo dung dịch xanh lam và đều làm mất màu nước bromine.', a: false }
+              ],
+              exp: 'a) Đúng.\nb) Đúng.\nc) Đúng.\nd) Sai: Chỉ maltose làm mất màu nước Br₂.'
+            },
+            {
+              id: 'd4-2-3', ch: 3, q: 'Xét tính chất hóa học của Amine và Amino acid:',
+              stmts: [
+                { t: 'Thứ tự tăng dần tính base: Aniline < NH₃ < Methylamine < Dimethylamine.', a: true },
+                { t: 'Dung dịch methylamine tác dụng với FeCl₃ tạo kết tủa nâu đỏ Fe(OH)₃.', a: true },
+                { t: 'Trong 5 amino acid G-A-V-L-G, có 3 chất trung tính (Gly, Ala, Val), 1 chất làm xanh quỳ (Lys) và 1 chất làm đỏ quỳ (Glu).', a: true },
+                { t: 'Phản ứng ester hóa amino acid với alcohol thường dùng xúc tác H₂SO₄ đặc để tránh phản ứng phụ.', a: false }
+              ],
+              exp: 'a) Đúng.\nb) Đúng.\nc) Đúng.\nd) Sai: Dùng khí HCl khan.'
+            },
+            {
+              id: 'd4-2-4', ch: 4, q: 'Xét phân loại và cấu trúc mạch của Polymer:',
+              stmts: [
+                { t: 'Cao su lưu hóa và nhựa bakelite (PPF) có cấu trúc mạch không gian.', a: true },
+                { t: 'Amylopectin và glycogen có cấu trúc mạch phân nhánh.', a: true },
+                { t: 'Thủy phân poly(vinyl acetate) trong dung dịch NaOH là phản ứng giữ nguyên mạch polymer.', a: true },
+                { t: 'Tơ tằm và len rất bền trong dung dịch kiềm mạnh và acid mạnh.', a: false }
+              ],
+              exp: 'a) Đúng.\nb) Đúng.\nc) Đúng.\nd) Sai: Tơ tằm và len là protein nên kém bền trong acid/kiềm.'
+            }
+          ],
+          part3: [
+            { id: 'd4-3-1', ch: 1, tags: ['dp_maltose'], q: 'Có bao nhiêu đồng phân cấu tạo ester ứng với công thức phân tử C₄H₈O₂?', ans: '4', exp: '2^(4−2) = 4 đồng phân.' },
+            { id: 'd4-3-2', ch: 2, tags: ['dp_maltose'], q: 'Trong 6 carbohydrate: glucose, fructose, saccharose, maltose, tinh bột, cellulose. Có bao nhiêu chất có khả năng tham gia phản ứng tráng bạc (thuốc thử Tollens)?', ans: '3', exp: '3 chất: Glucose, Fructose, Maltose.' },
+            { id: 'd4-3-3', ch: 2, tags: ['hieu_suat'], q: 'Trong 200 mL dung dịch rượu ethyl alcohol 70°, thể tích ethyl alcohol nguyên chất là bao nhiêu mL?', ans: '140', exp: 'V = 200 × 70 / 100 = 140 mL.' },
+            { id: 'd4-3-4', ch: 3, q: 'Từ hai α-amino acid là Gly và Ala, có thể tạo ra tối đa bao nhiêu dipeptide mạch hở?', ans: '4', exp: '2² = 4 dipeptide.' },
+            { id: 'd4-3-5', ch: 1, tags: ['hieu_suat'], q: 'Đun 0,2 mol CH₃COOH với 0,3 mol C₂H₅OH (xt H₂SO₄ đặc), thu được 0,15 mol CH₃COOC₂H₅. Hiệu suất phản ứng ester hóa là bao nhiêu %?', ans: '75', exp: 'H = (0,15 / 0,2) × 100% = 75%.' },
+            { id: 'd4-3-6', ch: 4, q: 'Cho các polymer: PE, PVC, PPF, amylopectin, cao su lưu hóa. Có bao nhiêu polymer có cấu trúc mạng không gian?', ans: '2', exp: '2 chất: PPF và cao su lưu hóa.' }
+          ]
+        },
+        {
+          id: 'de-5',
+          badge: 'MỚI TỪ VỞ GHI • CHƯƠNG 5',
+          title: 'Đề 5: Tổng ôn Chương 5 — Pin điện & Điện phân',
+          sub: '28 câu • Cặp OXH–K, Pin Galvani Zn–Cu, Thế điện cực & Điện phân',
+          part1: [
+            { id: 'd5-1-1', ch: 5, tags: ['pin_dp'], q: 'Trong cặp oxi hóa – khử Mⁿ⁺/M, dạng oxi hóa và dạng khử lần lượt là', opts: ['M và Mⁿ⁺', 'Mⁿ⁺ và M', 'Mⁿ⁺ và e⁻', 'M và e⁻'], ans: 1, exp: 'Dạng oxi hóa viết trước: Mⁿ⁺; dạng khử viết sau: M.' },
+            { id: 'd5-1-2', ch: 5, tags: ['pin_dp'], q: 'Kim loại M có tính khử càng mạnh thì giá trị thế điện cực chuẩn E°(Mⁿ⁺/M) càng', opts: ['lớn', 'nhỏ', 'bằng 0', 'không xác định'], ans: 1, exp: 'Tính khử M càng mạnh ⇒ E° càng nhỏ.' },
+            { id: 'd5-1-3', ch: 5, tags: ['pin_dp'], q: 'Theo quy tắc α (alpha), phản ứng oxi hóa – khử xảy ra theo chiều', opts: ['Chất OXH mạnh + Chất khử mạnh → Chất OXH yếu + Chất khử yếu', 'Chất OXH yếu + Chất khử yếu → Chất OXH mạnh + Chất khử mạnh', 'Chất OXH mạnh + Chất khử yếu → Chất OXH yếu + Chất khử mạnh', 'Chỉ xảy ra khi có dòng điện một chiều'], ans: 0, exp: 'Quy tắc α: OXH mạnh + Khử mạnh → OXH yếu + Khử yếu.' },
+            { id: 'd5-1-4', ch: 5, tags: ['pin_dp'], q: 'Cho E°(Zn²⁺/Zn) = −0,76 V và E°(Cu²⁺/Cu) = +0,34 V. Phản ứng nào sau đây tự diễn ra ở điều kiện chuẩn?', opts: ['Cu + Zn²⁺ → Cu²⁺ + Zn', 'Zn + Cu²⁺ → Zn²⁺ + Cu', 'Zn²⁺ + Cu²⁺ → Zn + Cu', 'Zn + Cu → Zn²⁺ + Cu²⁺'], ans: 1, exp: 'Zn khử mạnh hơn Cu ⇒ Zn + Cu²⁺ → Zn²⁺ + Cu.' },
+            { id: 'd5-1-5', ch: 5, tags: ['pin_dp'], svg: SVG_GALVANI, q: 'Trong pin Galvani Zn–Cu (hình vẽ), điện cực đóng vai trò anode (cực âm) là', opts: ['Thanh Cu', 'Thanh Zn', 'Cầu muối KCl', 'Dung dịch CuSO₄'], ans: 1, exp: 'Kim loại mạnh hơn (Zn) là Anode (−).' },
+            { id: 'd5-1-6', ch: 5, tags: ['pin_dp'], q: 'Trong pin Galvani, quá trình xảy ra tại anode (−) và cathode (+) lần lượt là', opts: ['Quá trình khử và quá trình oxi hóa', 'Quá trình oxi hóa và quá trình khử', 'Cả hai đều là quá trình oxi hóa', 'Cả hai đều là quá trình khử'], ans: 1, exp: 'Anode luôn xảy ra Oxi hóa; Cathode luôn xảy ra Khử.' },
+            { id: 'd5-1-7', ch: 5, tags: ['pin_dp'], q: 'Vai trò của cầu muối (chứa dung dịch KCl bão hòa) trong pin Galvani là', opts: ['Tăng tốc độ ăn mòn cathode', 'Trung hòa điện tích ở hai dung dịch điện li và khép kín mạch điện', 'Trực tiếp sinh ra dòng electron', 'Ngăn không cho phản ứng xảy ra'], ans: 1, exp: 'Cầu muối trung hòa điện tích hai bán pin và khép kín mạch.' },
+            { id: 'd5-1-8', ch: 5, tags: ['pin_dp'], q: 'Công thức tính sức điện động chuẩn của pin Galvani là', opts: ['E°pin = E°(−) − E°(+)', 'E°pin = E°(+) + E°(−)', 'E°pin = E°(+) − E°(−)', 'E°pin = E°(+) / E°(−)'], ans: 2, exp: 'E°pin = E°(+) − E°(−).' },
+            { id: 'd5-1-9', ch: 5, tags: ['pin_dp'], q: 'Biết E°(2H₂O / H₂, 2OH⁻) = −0,828 V. Kim loại có thế điện cực chuẩn thỏa mãn điều kiện nào sau đây có thể đẩy H₂ ra khỏi nước (nếu không có màng oxide bảo vệ)?', opts: ['E° > 0 V', 'E° < −0,828 V', '0 V > E° > −0,828 V', 'E° > +0,828 V'], ans: 1, exp: 'E° < −0,828 V khử được H₂O tạo H₂.' },
+            { id: 'd5-1-10', ch: 5, tags: ['pin_dp'], q: 'Sự điện phân là quá trình oxi hóa – khử xảy ra trên bề mặt điện cực dưới tác dụng của dòng điện một chiều, chuyển hóa', opts: ['Hóa năng thành điện năng (tự diễn ra)', 'Điện năng thành hóa năng (không tự diễn ra)', 'Nhiệt năng thành điện năng', 'Cơ năng thành hóa năng'], ans: 1, exp: 'Điện phân: Điện năng → Hóa năng (không tự diễn ra).' },
+            { id: 'd5-1-11', ch: 5, tags: ['pin_dp'], q: 'Trong bình điện phân, dấu của điện cực anode và cathode lần lượt là', opts: ['Anode (−), Cathode (+)', 'Anode (+), Cathode (−)', 'Cả hai đều dương', 'Cả hai đều âm'], ans: 1, exp: 'Điện phân: Anode (+), Cathode (−).' },
+            { id: 'd5-1-12', ch: 5, tags: ['pin_dp'], q: 'Điện phân nóng chảy NaCl với điện cực trơ thu được các sản phẩm là', opts: ['NaOH, H₂, Cl₂', 'Na và Cl₂', 'NaClO và H₂', 'Na và O₂'], ans: 1, exp: '2NaCl (đpnc) → 2Na + Cl₂.' },
+            { id: 'd5-1-13', ch: 5, tags: ['pin_dp'], q: 'Điện phân dung dịch NaCl bão hòa có màng ngăn xốp (điện cực trơ) thu được sản phẩm gồm', opts: ['Na và Cl₂', 'NaOH, H₂ và Cl₂', 'NaClO và H₂', 'HCl và O₂'], ans: 1, exp: '2NaCl + 2H₂O (có màng ngăn) → 2NaOH + H₂ + Cl₂.' },
+            { id: 'd5-1-14', ch: 5, tags: ['pin_dp'], q: 'Khi điện phân dung dịch NaCl không có màng ngăn, khí Cl₂ sinh ra tác dụng với NaOH tạo thành sản phẩm nào?', opts: ['Nước Javen (NaCl + NaClO)', 'Na₂CO₃', 'HCl đặc', 'Kim loại Na'], ans: 0, exp: 'Cl₂ + 2NaOH → NaCl + NaClO + H₂O (nước Javen).' },
+            { id: 'd5-1-15', ch: 5, tags: ['pin_dp'], q: 'Khi điện phân dung dịch CuSO₄ với điện cực trơ (graphite), tại cathode (−) và anode (+) lần lượt thu được', opts: ['Cu và O₂', 'H₂ và O₂', 'Cu và SO₂', 'H₂ và Cu'], ans: 0, exp: 'Cathode: Cu; Anode: O₂.' },
+            { id: 'd5-1-16', ch: 5, tags: ['pin_dp'], q: 'Trong điện phân dung dịch với điện cực trơ, các ion nào sau đây KHÔNG bị oxi hóa ở anode?', opts: ['Cl⁻, Br⁻, I⁻', 'SO₄²⁻, NO₃⁻, PO₄³⁻, F⁻', 'S²⁻, I⁻', 'OH⁻'], ans: 1, exp: 'F⁻ và gốc acid có O không bị oxi hóa.' },
+            { id: 'd5-1-17', ch: 5, tags: ['pin_dp'], q: 'Thứ tự ưu tiên bị khử tại cathode (−) trong điện phân dung dịch là', opts: ['K⁺ > Na⁺ > Cu²⁺ > Ag⁺', 'Ag⁺ > Fe³⁺ > Cu²⁺ > Fe²⁺ > Zn²⁺', 'Zn²⁺ > Fe²⁺ > Cu²⁺ > Ag⁺', 'Al³⁺ > Mg²⁺ > Cu²⁺'], ans: 1, exp: 'Ag⁺ > Fe³⁺ > Cu²⁺ > H⁺ > Fe²⁺ > Zn²⁺.' },
+            { id: 'd5-1-18', ch: 5, tags: ['pin_dp'], q: 'Để điều chế kim loại mạnh (như Na, K, Mg, Al) trong công nghiệp, phương pháp duy nhất là', opts: ['Điện phân dung dịch', 'Điện phân nóng chảy', 'Thủy luyện', 'Nhiệt luyện bằng CO'], ans: 1, exp: 'Kim loại mạnh dùng điện phân nóng chảy.' }
+          ],
+          part2: [
+            {
+              id: 'd5-2-1', ch: 5, tags: ['pin_dp'], svg: SVG_GALVANI, q: 'Xét pin Galvani Zn–Cu với E°(Zn²⁺/Zn) = −0,76 V và E°(Cu²⁺/Cu) = +0,34 V:',
+              stmts: [
+                { t: 'Thanh Zn là anode (−) bị oxi hóa nên khối lượng thanh Zn giảm dần.', a: true },
+                { t: 'Thanh Cu là cathode (+) nên ion Cu²⁺ nhận electron bám vào làm khối lượng thanh Cu tăng dần.', a: true },
+                { t: 'Dòng electron ở mạch ngoài chạy từ điện cực Cu sang điện cực Zn.', a: false },
+                { t: 'Sức điện động chuẩn của pin Zn–Cu là 1,10 V.', a: true }
+              ],
+              exp: 'a) Đúng.\nb) Đúng.\nc) Sai: Electron chạy từ Zn sang Cu.\nd) Đúng: 0,34 − (−0,76) = 1,10 V.'
+            },
+            {
+              id: 'd5-2-2', ch: 5, tags: ['pin_dp'], q: 'Xét lý thuyết điện phân dung dịch với điện cực trơ:',
+              stmts: [
+                { t: 'Tại cathode (−) luôn xảy ra quá trình khử; tại anode (+) luôn xảy ra quá trình oxi hóa.', a: true },
+                { t: 'Trong điện phân dung dịch, các ion kim loại từ Al³⁺ trở về trước không bị khử mà H₂O bị khử tạo H₂ và OH⁻.', a: true },
+                { t: 'Thứ tự ưu tiên bị oxi hóa ở anode của các anion không chứa O là S²⁻ > I⁻ > Br⁻ > Cl⁻.', a: true },
+                { t: 'Khi điện phân dung dịch CuSO₄ bằng điện cực trơ, pH của dung dịch tăng dần theo thời gian.', a: false }
+              ],
+              exp: 'a) Đúng.\nb) Đúng.\nc) Đúng.\nd) Sai: Tạo H₂SO₄ nên pH giảm.'
+            },
+            {
+              id: 'd5-2-3', ch: 5, tags: ['pin_dp'], q: 'Xét quá trình sản xuất nhôm (Al) bằng điện phân nóng chảy Al₂O₃ có thêm cryolite (Na₃AlF₆) với điện cực than chì:',
+              stmts: [
+                { t: 'Cryolite giúp hạ nhiệt độ nóng chảy của hỗn hợp xuống khoảng 1000°C, tiết kiệm năng lượng.', a: true },
+                { t: 'Cryolite làm tăng độ dẫn điện và tạo lớp xỉ nổi ngăn Al nóng chảy tác dụng với O₂ không khí.', a: true },
+                { t: 'Trong quá trình điện phân, điện cực anode bằng than chì bị ăn mòn dần do phản ứng với O₂ tạo CO và CO₂.', a: true },
+                { t: 'Tại cathode thu được khí O₂ và tại anode thu được Al nóng chảy.', a: false }
+              ],
+              exp: 'a) Đúng.\nb) Đúng.\nc) Đúng.\nd) Sai: Cathode thu Al, Anode thu O₂.'
+            },
+            {
+              id: 'd5-2-4', ch: 5, tags: ['pin_dp'], q: 'Xét quá trình tinh chế đồng (Cu) bằng điện phân dung dịch CuSO₄ với anode đồng thô và cathode đồng tinh khiết:',
+              stmts: [
+                { t: 'Tại anode xảy ra quá trình hòa tan đồng: Cu → Cu²⁺ + 2e (anode tan).', a: true },
+                { t: 'Tại cathode xảy ra quá trình khử: Cu²⁺ + 2e → Cu bám lên thanh đồng tinh khiết.', a: true },
+                { t: 'Nồng độ ion Cu²⁺ trong dung dịch điện phân hầu như không đổi.', a: true },
+                { t: 'Khối lượng thanh anode giảm đi luôn bằng đúng khối lượng Cu tinh khiết bám lên cathode.', a: false }
+              ],
+              exp: 'a) Đúng.\nb) Đúng.\nc) Đúng.\nd) Sai: Đồng thô có tạp chất rơi xuống đáy.'
+            }
+          ],
+          part3: [
+            { id: 'd5-3-1', ch: 5, tags: ['pin_dp'], q: 'Cho E°(Zn²⁺/Zn) = −0,76 V và E°(Cu²⁺/Cu) = +0,34 V. Sức điện động chuẩn E°pin của pin Galvani Zn–Cu bằng bao nhiêu volt (V)?', ans: '1.1', exp: 'E°pin = 0,34 − (−0,76) = 1,1 V.' },
+            { id: 'd5-3-2', ch: 5, tags: ['pin_dp'], q: 'Cho E°(Fe²⁺/Fe) = −0,44 V và E°(Ag⁺/Ag) = +0,80 V. Sức điện động chuẩn E°pin của pin Galvani Fe–Ag bằng bao nhiêu volt (V)?', ans: '1.24', exp: 'E°pin = 0,80 − (−0,44) = 1,24 V.' },
+            { id: 'd5-3-3', ch: 5, tags: ['pin_dp'], q: 'Điện phân nóng chảy hoàn toàn 2 mol Al₂O₃ (xúc tác cryolite) thu được bao nhiêu mol kim loại Al?', ans: '4', exp: '2Al₂O₃ → 4Al + 3O₂ ⇒ 4 mol.' },
+            { id: 'd5-3-4', ch: 5, tags: ['pin_dp'], q: 'Cho các ion: K⁺, Na⁺, Mg²⁺, Cu²⁺, Ag⁺, Fe³⁺. Khi điện phân dung dịch chứa các ion này, có bao nhiêu ion bị khử ở cathode (không tính H₂O)?', ans: '3', exp: '3 ion sau Al³⁺: Cu²⁺, Ag⁺, Fe³⁺.' },
+            { id: 'd5-3-5', ch: 5, tags: ['pin_dp'], q: 'Cho các anion: Cl⁻, Br⁻, SO₄²⁻, NO₃⁻, F⁻. Khi điện phân dung dịch với điện cực trơ, có bao nhiêu anion KHÔNG bị oxi hóa ở anode?', ans: '3', exp: '3 anion: SO₄²⁻, NO₃⁻, F⁻.' },
+            { id: 'd5-3-6', ch: 5, tags: ['pin_dp'], q: 'Trong phương trình điện phân dung dịch CuSO₄ bằng điện cực trơ: 2CuSO₄ + 2H₂O → 2Cu + O₂ + 2H₂SO₄. Khi thu được 0,4 mol Cu ở cathode thì số mol khí O₂ thu được ở anode là bao nhiêu?', ans: '0.2', exp: 'n(O₂) = 0,5 × 0,4 = 0,2 mol.' }
+          ]
+        }
+      ];
+
+      const CHAPTERS = [
+        { id: 1, title: 'Chương 1: Ester – Lipid – Xà phòng & GRTH' },
+        { id: 2, title: 'Chương 2: Carbohydrate (đủ 6 chất: G, F, S, M, T, C)' },
+        { id: 3, title: 'Chương 3: Hợp chất chứa Nitrogen' },
+        { id: 4, title: 'Chương 4: Polymer & Vật liệu Polymer' },
+        { id: 5, title: 'Chương 5: Pin điện & Điện phân' }
+      ];
+
+      const FOCUS_TOPICS = [
+        { tag: 'dien_di', title: '⚡ Điện di & Điểm đẳng điện (pI)', desc: 'Quy tắc pH < pI (cation về cực âm) & pH > pI (anion về cực dương)' },
+        { tag: 'hieu_suat', title: '⚡ Hiệu suất – Xăng E5 – Buna-N', desc: 'Phải nhân H – Trái chia H, độ rượu, lên men tinh bột, tỉ lệ mắt xích' },
+        { tag: 'thi_nghiem', title: '⚡ Thực hành Thí nghiệm', desc: 'Xà phòng hóa, thủy phân saccharose, tráng gương, I₂, Br₂, HNO₃ đặc' },
+        { tag: 'dp_maltose', title: '⚡ Đồng phân & Bẫy Maltose', desc: 'Đếm đp C₄/C₅/C₆, amine 2^(n−1), so sánh Maltose vs Saccharose' },
+        { tag: 'nhan_biet', title: '⚡ Nhận biết & Đếm phát biểu', desc: 'Bảng thuốc thử (quỳ, I₂, Br₂, Cu(OH)₂, Tollens) và câu đếm phát biểu' },
+        { tag: 'pin_dp', title: '⚡ Pin Galvani & Điện phân', desc: 'Quy tắc α, E°pin = E°(+) − E°(−), thứ tự điện phân, Cryolite, Anode tan' }
+      ];
+
+      const KNOWLEDGE_ACCORDION = [
+        {
+          id: 'k1',
+          chId: 1,
+          title: '1. Chương 1 — Ester, Lipid, Xà phòng & Chất giặt rửa tổng hợp',
+          html: '<div class="k-sub">Ester &amp; Mẹo đếm đồng phân</div><ul class="k-list"><li><b>Ester no, đơn chức, mạch hở:</b> CₙH₂ₙO₂ (n ≥ 2). M: C₂H₄O₂ (60), C₃H₆O₂ (74), C₄H₈O₂ (88), C₅H₁₀O₂ (102).</li><li><b>Đếm đồng phân:</b> 2ⁿ⁻² (n ≤ 4: C₂=1, C₃=2, C₄=4). Riêng <b>C₅H₁₀O₂ = 9 đp</b>; <b>C₆H₁₂O₂ = 20 đp</b>.</li><li><b>Nhiệt độ sôi (cùng M/C):</b> Ester &lt; Alcohol &lt; Carboxylic acid.</li><li><b>Thủy phân:</b> Kiềm (xà phòng hóa, <b>1 chiều</b>) vs Acid (<b>2 chiều</b>). Ester phenol + 2NaOH → <b>2 muối</b> + H₂O; Ester vinyl → <b>1 muối + aldehyde</b>; Ester formate (HCOOR\') có <b>tráng bạc</b>.</li></ul><div class="k-sub">Lipid, Xà phòng &amp; GRTH</div><ul class="k-list"><li><b>4 Chất béo quan trọng:</b> Tristearin (890, rắn), Tripalmitin (806, rắn), Triolein (884, lỏng), Trilinolein (878, lỏng). Acid béo thiết yếu: <b>ω-3, ω-6</b>.</li><li><b>Xà phòng:</b> không giặt tốt trong nước cứng. <b>GRTH</b> (R–OSO₃Na, R–C₆H₄–SO₃Na): dùng tốt trong nước cứng.</li></ul>'
+        },
+        {
+          id: 'k2',
+          chId: 2,
+          title: '2. Chương 2 — Carbohydrate (Đủ 6 chất: G – F – S – M – T – C)',
+          html: '<div class="k-table-wrap"><table class="k-table"><thead><tr><th>Chất (M)</th><th>Loại / Liên kết</th><th>Mở vòng</th><th>Thủy phân</th><th>Cu(OH)₂</th><th>Tollens</th><th>Dd Br₂</th></tr></thead><tbody><tr><td>Glucose (180)</td><td>Mono (C₆H₁₂O₆)</td><td>Có (–OH C1)</td><td>Không</td><td>Xanh lam</td><td>Có (2Ag)</td><td><b>Có</b></td></tr><tr><td>Fructose (180)</td><td>Mono (C₆H₁₂O₆)</td><td>Có (–OH C2)</td><td>Không</td><td>Xanh lam</td><td>Có (OH⁻)</td><td><b>Không</b></td></tr><tr><td>Saccharose (342)</td><td>Di (α-1,2)</td><td><b>Không</b></td><td>Glu + Fru</td><td>Xanh lam</td><td><b>Không</b></td><td>Không</td></tr><tr><td><b>Maltose (342)</b></td><td>Di (<b>α-1,4</b>)</td><td><b>Có</b></td><td><b>2 Glucose</b></td><td>Xanh lam</td><td><b>Có</b></td><td><b>Có</b></td></tr><tr><td>Tinh bột (162n)</td><td>Poly (α-1,4 &amp; 1,6)</td><td>Không</td><td>Glucose</td><td>Không</td><td>Không</td><td>I₂ xanh tím</td></tr><tr><td>Cellulose (162n)</td><td>Poly (<b>β-1,4</b>)</td><td>Không</td><td>Glucose</td><td>Không</td><td>Không</td><td>Tan Schweizer</td></tr></tbody></table></div><div class="k-sub">Lưu ý trọng tâm</div><ul class="k-list"><li><b>Cellulose:</b> liên kết <b>β-1,4-glycoside</b>, mỗi mắt xích có 3 nhóm –OH → tạo cellulose trinitrate; tan trong nước Schweizer [Cu(NH₃)₄](OH)₂.</li><li><b>Lên men:</b> 162g tinh bột → 92g C₂H₅OH; Độ rượu: <code>D° = (V_et / V_dd) × 100</code>.</li></ul>'
+        },
+        {
+          id: 'k3',
+          chId: 3,
+          title: '3. Chương 3 — Hợp chất chứa Nitrogen (Amine, AA, Peptide, Protein)',
+          html: '<div class="k-sub">A. Amine</div><ul class="k-list"><li>Đếm đp CₙH₂ₙ₊₃N (n &lt; 5): <b>2ⁿ⁻¹</b> (C₃H₉N = 4 đp). Tính base: <b>Aniline (không đổi màu quỳ) &lt; NH₃ &lt; alkylamine</b>.</li><li>Alkylamine bậc I + HNO₂ → <b>alcohol + N₂↑</b>; Aniline + HNO₂/HCl (0–5°C) → <b>muối diazonium</b>; Aniline + Br₂ → kết tủa trắng; Khử mùi tanh cá bằng giấm/chanh tạo muối ammonium tan.</li></ul><div class="k-sub">B. 5 Amino Acid (G–A–V–L–G) &amp; Điện di</div><div class="k-table-wrap"><table class="k-table"><thead><tr><th>Tên</th><th>M</th><th>pI</th><th>Quỳ tím</th><th>Ghi chú</th></tr></thead><tbody><tr><td>Glycine (Gly)</td><td>75</td><td>~6,0</td><td>Không đổi</td><td>Trung tính</td></tr><tr><td>Alanine (Ala)</td><td>89</td><td>~6,0</td><td>Không đổi</td><td>α-aminopropionic acid</td></tr><tr><td>Valine (Val)</td><td>117</td><td>~6,0</td><td>Không đổi</td><td>Trung tính</td></tr><tr><td>Lysine (Lys)</td><td>146</td><td><b>9,7</b></td><td><b>Hóa xanh</b></td><td>2 –NH₂, 1 –COOH</td></tr><tr><td>Glutamic acid (Glu)</td><td>147</td><td><b>3,2</b></td><td><b>Hóa đỏ</b></td><td>1 –NH₂, 2 –COOH (td 2 NaOH)</td></tr></tbody></table></div><ul class="k-list" style="margin-top:8px"><li><b>Điện di:</b> pH &lt; pI → cation (+) chạy về <b>cực âm</b>; pH &gt; pI → anion (−) chạy về <b>cực dương</b>.</li><li><b>Peptide &amp; Protein:</b> Biuret (tím) từ <b>tripeptide</b> trở lên. Protein + <b>HNO₃ đặc → màu vàng</b>. Đông tụ do nhiệt là <b>bất thuận nghịch</b>.</li></ul>'
+        },
+        {
+          id: 'k4',
+          chId: 4,
+          title: '4. Chương 4 — Polymer &amp; Vật liệu Polymer',
+          html: '<ul class="k-list" style="margin-top:10px"><li><b>Nguồn gốc:</b> Thiên nhiên (bông, tơ tằm, len) | Bán tổng hợp (<b>visco, cellulose acetate</b>) | Tổng hợp (PE, PVC, nitron, nylon-6,6, capron, PET).</li><li><b>Cấu trúc mạch:</b> Không nhánh (PE, PVC, PS, amylose) | Phân nhánh (<b>amylopectin, glycogen</b>) | <b>Mạng không gian (cao su lưu hóa, nhựa PPF)</b>.</li><li><b>Trùng hợp:</b> PE, PP, PVC, PS, PMMA, nitron, cao su Buna. <b>Trùng ngưng:</b> Nylon-6,6, PET (<b>polyester</b>).</li><li><b>Composite:</b> Vật liệu nền polymer + vật liệu cốt (sợi/hạt). <b>Keo epoxy:</b> 2 thành phần (nhựa epoxy + chất đóng rắn amine).</li></ul>'
+        },
+        {
+          id: 'k5',
+          chId: 5,
+          title: '5. Chương 5 — Pin điện &amp; Điện phân',
+          html: '<div class="k-sub">Pin Galvani (Hóa năng → Điện năng)</div><ul class="k-list"><li>E° càng nhỏ → tính khử M càng mạnh. <b>Quy tắc α:</b> OXH mạnh + Khử mạnh → OXH yếu + Khử yếu.</li><li><b>Anode (−)</b> xảy ra Oxi hóa (KL mạnh tan); <b>Cathode (+)</b> xảy ra Khử (ion KL yếu bám); <code>E°pin = E°(+) − E°(−)</code>.</li></ul><div class="k-sub">Sự điện phân (Điện năng → Hóa năng — ĐỔI DẤU CỰC!)</div><ul class="k-list"><li><b>Cathode (−) [Khử]:</b> ĐPNC khử ion KL mạnh (Na⁺, K⁺, Mg²⁺, Al³⁺). ĐPDD chỉ khử ion sau Al³⁺ (<b>Ag⁺ &gt; Fe³⁺ &gt; Cu²⁺ &gt; H⁺ &gt; Fe²⁺ &gt; Zn²⁺</b>).</li><li><b>Anode (+) [Oxi hóa]:</b> Điện cực trơ: <b>S²⁻ &gt; I⁻ &gt; Br⁻ &gt; Cl⁻</b>. F⁻, SO₄²⁻, NO₃⁻, PO₄³⁻ không bị OXH.</li><li><b>Sản xuất Al:</b> ĐPNC Al₂O₃ + <b>Cryolite Na₃AlF₆</b> (hạ t°nc ~1000°C, tăng dẫn điện, tạo lớp nổi ngăn O₂).</li><li><b>Tinh chế Cu:</b> Anode đồng thô (tan), Cathode đồng tinh khiết; <b>m(anode giảm) ≠ m(Cu bám cathode)</b>.</li></ul>'
+        },
+        {
+          id: 'k6',
+          title: '6. Công thức Tính nhanh Phần III &amp; 20 Bẫy Đúng/Sai kinh điển',
+          html: '<div class="k-sub">Công thức Tính nhanh Phần III</div><ul class="k-list"><li><b>Đồng phân:</b> Ester no đơn hở 2ⁿ⁻² (C₅=9, C₆=20); Amine no đơn hở 2ⁿ⁻¹ (n &lt; 5).</li><li><b>Hiệu suất:</b> Phải nhân H – Trái chia H; <code>m = n(thiếu) × H% × M</code>.</li><li><b>Lên men / Xăng E5:</b> 162 kg tinh bột → 92 kg C₂H₅OH; <code>V(E5) = V(et) / 0,05</code>; D = 0,8 g/mL.</li><li><b>Số mắt xích:</b> <code>n = M(mạch) / M(1 mắt xích)</code> (PE=28, PVC=62,5, Capron=113, PET=192).</li><li><b>Buna-N (k : 1):</b> <code>%N = 14 / (54k + 53)</code> | <b>Pin:</b> <code>E°pin = E°(+) − E°(−)</code>.</li></ul><div class="k-sub">20 Bẫy Đúng/Sai kinh điển</div><ul class="trap-list"><li><b>1.</b> Aniline <b>KHÔNG</b> làm đổi màu quỳ tím.</li><li><b>2.</b> Saccharose <b>KHÔNG</b> tráng bạc; <b>Maltose CÓ</b> tráng bạc và mất màu Br₂.</li><li><b>3.</b> Dipeptide <b>KHÔNG</b> cho phản ứng màu biuret.</li><li><b>4.</b> Nhóm –OH hemiacetal của glucose mạch vòng ở <b>C1</b> (không phải C6).</li><li><b>5.</b> Tinh bột và cellulose <b>KHÔNG</b> phải đồng phân của nhau.</li><li><b>6.</b> Cellulose có liên kết <b>β-1,4-glycoside</b> và không đổi màu I₂.</li><li><b>7.</b> Tơ capron là <b>tơ tổng hợp</b>, không phải bán tổng hợp.</li><li><b>8.</b> Nylon-6,6 và PET điều chế bằng <b>trùng ngưng</b>; PET là <b>polyester</b>.</li><li><b>9.</b> Cao su lưu hóa và PPF có cấu trúc <b>mạng không gian</b>.</li><li><b>10.</b> Xà phòng tách ra là <b>chất rắn trắng xốp</b>, không giặt tốt trong nước cứng.</li><li><b>11.</b> Không thay H₂SO₄ 10% bằng H₂SO₄ 98% khi thủy phân saccharose.</li><li><b>12.</b> Không thay NH₃ bằng NaOH trong phản ứng tráng gương.</li><li><b>13.</b> Glutamic acid làm quỳ hóa <b>đỏ</b> và tác dụng NaOH tỉ lệ tối đa <b>1:2</b>.</li><li><b>14.</b> Nicotine là <b>C₁₀H₁₄N₂</b> (%N = 17,28%).</li><li><b>15.</b> Ester phải đủ <b>NO, đơn chức, mạch hở</b> mới có CTPT CₙH₂ₙO₂ (n ≥ 2).</li><li><b>16.</b> Thủy phân ester trong kiềm là phản ứng <b>1 chiều</b>; ester phenol tạo <b>2 muối</b>.</li><li><b>17.</b> Protein + <b>HNO₃ đặc</b> tạo màu <b>vàng</b>; đông tụ do nhiệt là <b>bất thuận nghịch</b>.</li><li><b>18.</b> Pin: Anode (−), Cathode (+); Điện phân: <b>Anode (+), Cathode (−)</b>.</li><li><b>19.</b> Điện phân anode trơ: thứ tự oxi hóa <b>S²⁻ &gt; I⁻ &gt; Br⁻ &gt; Cl⁻</b>.</li><li><b>20.</b> Tinh chế đồng: <b>m(anode giảm) ≠ m(Cu bám cathode)</b> do tạp chất rơi xuống.</li></ul>'
+        }
+      ];
+
+      /*************************************************************************
+       * 4. STATE, SAFE STORAGE & WEB AUDIO API
+       *************************************************************************/
+      const STORE_KEY = 'hoa12_ls_heisenberg_v7';
+      let memFallback = null;
+
+      function storageGet() {
+        try {
+          const raw = window.localStorage.getItem(STORE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return memFallback;
+        }
+      }
+
+      function storageSet(obj) {
+        memFallback = obj;
+        try {
+          window.localStorage.setItem(STORE_KEY, JSON.stringify(obj));
+        } catch (e) {}
+      }
+
+      const state = {
+        unlocked: false,
+        tab: 'exams',
+        openAcc: 'k1',
+        examCount: 28,
+        examStructure: 'all',
+        randomScope: 'all5',
+        knowledgeSearch: '',
+        quoteIdx: 0,
+        chFilter: { 1: 'all', 2: 'all', 3: 'all', 4: 'all', 5: 'all' },
+        wrongIds: [],
+        streak: 0,
+        lastDate: '',
+        bestCombo: 0,
+        totalAnswered: 0,
+        totalCorrect: 0,
+        totalTimeSec: 0,
+        xp: 0,
+        badges: {},
+        settings: {
+          autoNext: false,
+          autoNextSec: 2,
+          sound: true,
+          shuffleQ: true
+        },
+        reviewFilter: 'all',
+        session: null
+      };
+
+      let timerId = null;
+      let autoNextTimerId = null;
+      let audioCtx = null;
+
+      function loadStore() {
+        const d = storageGet();
+        if (!d) return;
+        state.wrongIds = Array.isArray(d.wrongIds) ? d.wrongIds : [];
+        state.streak = d.streak || 0;
+        state.lastDate = d.lastDate || '';
+        state.bestCombo = d.bestCombo || 0;
+        state.totalAnswered = d.totalAnswered || 0;
+        state.totalCorrect = d.totalCorrect || 0;
+        state.totalTimeSec = d.totalTimeSec || 0;
+        state.xp = d.xp || 0;
+        state.badges = d.badges || {};
+        if (d.settings) state.settings = Object.assign({}, state.settings, d.settings);
+      }
+
+      function saveStore() {
+        storageSet({
+          wrongIds: state.wrongIds,
+          streak: state.streak,
+          lastDate: state.lastDate,
+          bestCombo: state.bestCombo,
+          totalAnswered: state.totalAnswered,
+          totalCorrect: state.totalCorrect,
+          totalTimeSec: state.totalTimeSec,
+          xp: state.xp,
+          badges: state.badges,
+          settings: state.settings
+        });
+      }
+
+      function touchStreak() {
+        const today = new Date().toISOString().slice(0, 10);
+        if (state.lastDate === today) return;
+        if (state.lastDate) {
+          const diff = Math.round((new Date(today + 'T00:00:00') - new Date(state.lastDate + 'T00:00:00')) / 86400000);
+          state.streak = diff === 1 ? (state.streak || 0) + 1 : 1;
+        } else {
+          state.streak = 1;
+        }
+        state.lastDate = today;
+        saveStore();
+      }
+
+      function getRankInfo(xp) {
+        let cur = RANKS[0];
+        let next = RANKS[1];
+        for (let i = 0; i < RANKS.length; i++) {
+          if (xp >= RANKS[i].min) {
+            cur = RANKS[i];
+            next = RANKS[i + 1] || null;
+          }
+        }
+        const pct = next ? Math.min(100, Math.round(((xp - cur.min) / Math.max(1, next.min - cur.min)) * 100)) : 100;
+        return { cur: cur, next: next, pct: pct };
+      }
+
+      function playSound(kind) {
+        if (!state.settings.sound) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+
+          if (kind === 'unlock') {
+            [440, 554, 659].forEach(function (f, idx) {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'sine';
+              const t0 = now + idx * 0.08;
+              osc.frequency.setValueAtTime(f, t0);
+              gain.gain.setValueAtTime(0.08, t0);
+              gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.18);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(t0);
+              osc.stop(t0 + 0.2);
+            });
+          } else if (kind === 'ok' || kind === 'err') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = kind === 'ok' ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(kind === 'ok' ? 660 : 210, now);
+            if (kind === 'ok') osc.frequency.exponentialRampToValueAtTime(980, now + 0.11);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.16);
+          } else if (kind === 'troll') {
+            [392, 370, 349, 311].forEach(function (f, idx) {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'sawtooth';
+              const t0 = now + idx * 0.13;
+              const dur = idx === 3 ? 0.32 : 0.12;
+              osc.frequency.setValueAtTime(f, t0);
+              if (idx === 3) osc.frequency.exponentialRampToValueAtTime(230, t0 + dur);
+              gain.gain.setValueAtTime(0.05, t0);
+              gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(t0);
+              osc.stop(t0 + dur + 0.02);
+            });
+          } else if (kind === 'fanfare') {
+            [523, 659, 784, 1046].forEach(function (f, idx) {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'sine';
+              const t0 = now + idx * 0.09;
+              osc.frequency.setValueAtTime(f, t0);
+              gain.gain.setValueAtTime(0.07, t0);
+              gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.22);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(t0);
+              osc.stop(t0 + 0.24);
+            });
+          }
+        } catch (e) {}
+      }
+
+      function showMicroToast(msg, cls) {
+        const wrap = document.getElementById('micro-toast-wrap');
+        if (!wrap) return;
+        const el = document.createElement('div');
+        el.className = 'micro-pill ' + (cls || '');
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1380);
+      }
+
+      function launchCrystalConfetti() {
+        const box = document.getElementById('confetti-box');
+        if (!box) return;
+        box.innerHTML = '';
+        const colors = ['#38bdf8', '#22d3ee', '#7dd3fc', '#bae6fd', '#22c55e'];
+        for (let i = 0; i < 36; i++) {
+          const p = document.createElement('div');
+          p.className = 'crystal-piece';
+          p.style.left = Math.random() * 100 + '%';
+          p.style.background = colors[i % colors.length];
+          p.style.animationDelay = (Math.random() * 0.6).toFixed(2) + 's';
+          p.style.animationDuration = (1.8 + Math.random() * 1.1).toFixed(2) + 's';
+          box.appendChild(p);
+        }
+        setTimeout(function () { box.innerHTML = ''; }, 3000);
+      }
+
+      /*************************************************************************
+       * 5. LOCK SCREEN LOGIC
+       *************************************************************************/
+      const lockScreen = document.getElementById('lock-screen');
+      const appMain = document.getElementById('app-main');
+      const lockForm = document.getElementById('lock-form');
+      const lockInput = document.getElementById('lock-input');
+      const lockMsg = document.getElementById('lock-msg');
+
+      function lockApp() {
+        clearInterval(timerId);
+        clearTimeout(autoNextTimerId);
+        state.session = null;
+        state.unlocked = false;
+        appMain.classList.add('hidden');
+        lockScreen.classList.remove('hidden');
+        lockInput.value = '';
+        lockInput.classList.remove('err', 'shake');
+        lockMsg.textContent = '';
+        lockMsg.className = 'lock-msg';
+        setTimeout(function () { lockInput.focus(); }, 60);
+      }
+
+      lockForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const val = lockInput.value.trim().toLowerCase();
+        if (val === 'heisenberg') {
+          lockInput.classList.remove('err', 'shake');
+          lockMsg.textContent = "You're goddamn right.";
+          lockMsg.className = 'lock-msg ok';
+          playSound('unlock');
+          setTimeout(function () {
+            state.unlocked = true;
+            lockScreen.classList.add('hidden');
+            appMain.classList.remove('hidden');
+            render();
+          }, 650);
+        } else {
+          lockMsg.textContent = 'Sai rồi! Đọc lại dòng Đồng sáng lập đi...';
+          lockMsg.className = 'lock-msg err';
+          lockInput.classList.remove('shake');
+          void lockInput.offsetWidth;
+          lockInput.classList.add('err', 'shake');
+          playSound('err');
+          lockInput.focus();
+          lockInput.select();
+        }
+      });
+
+      /*************************************************************************
+       * 6. HELPERS & SCORING
+       *************************************************************************/
+      function getAllQuestions() {
+        const out = [];
+        EXAMS.forEach(function (ex) {
+          ex.part1.forEach(function (q) { out.push(Object.assign({}, q, { type: 'p1' })); });
+          ex.part2.forEach(function (q) { out.push(Object.assign({}, q, { type: 'p2' })); });
+          ex.part3.forEach(function (q) { out.push(Object.assign({}, q, { type: 'p3' })); });
+        });
+        return out;
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        return a;
+      }
+
+      function calcExamMinutes(n) {
+        if (n === 28) return 50;
+        return Math.max(5, Math.round((n * 50) / 28));
+      }
+
+      function splitCounts(n, maxP1, maxP2, maxP3, structure) {
+        if (structure === 'p1') return { p1: Math.min(n, maxP1), p2: 0, p3: 0 };
+        const target = Math.min(n, maxP1 + maxP2 + maxP3);
+        if (target === 28 && maxP1 >= 18 && maxP2 >= 4 && maxP3 >= 6) return { p1: 18, p2: 4, p3: 6 };
+        let p1 = Math.min(maxP1, Math.round(target * 0.64));
+        let p2 = Math.min(maxP2, Math.round(target * 0.16));
+        let p3 = Math.min(maxP3, Math.max(0, target - p1 - p2));
+        let rem = target - (p1 + p2 + p3);
+        while (rem > 0) {
+          if (p1 < maxP1) { p1++; rem--; }
+          else if (p3 < maxP3) { p3++; rem--; }
+          else if (p2 < maxP2) { p2++; rem--; }
+          else break;
+        }
+        while (rem < 0) {
+          if (p3 > 0) { p3--; rem++; }
+          else if (p2 > 0) { p2--; rem++; }
+          else if (p1 > 0) { p1--; rem++; }
+          else break;
+        }
+        return { p1: p1, p2: p2, p3: p3 };
+      }
+
+      function checkNum(u, c) {
+        if (u === undefined || u === null) return false;
+        const a = String(u).trim().replace(/\s+/g, '').replace(/,/g, '.');
+        const b = String(c).trim().replace(/\s+/g, '').replace(/,/g, '.');
+        if (!a) return false;
+        const na = parseFloat(a);
+        const nb = parseFloat(b);
+        if (!isNaN(na) && !isNaN(nb)) return Math.abs(na - nb) < 0.0001;
+        return a.toLowerCase() === b.toLowerCase();
+      }
+
+      function fmtClock(sec) {
+        const safe = Math.max(0, Math.floor(sec || 0));
+        const m = Math.floor(safe / 60);
+        const s = safe % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function markWrong(id) {
+        if (state.wrongIds.indexOf(id) === -1) { state.wrongIds.push(id); saveStore(); }
+      }
+
+      function markRight(id) {
+        const idx = state.wrongIds.indexOf(id);
+        if (idx > -1) { state.wrongIds.splice(idx, 1); saveStore(); }
+      }
+
+      function scoreQuestion(q, ans) {
+        if (q.type === 'p1') {
+          const ok = ans === q.ans;
+          return { earned: ok ? 0.25 : 0, max: 0.25, fullOk: ok };
+        }
+        if (q.type === 'p2') {
+          let cnt = 0;
+          if (ans && typeof ans === 'object') {
+            q.stmts.forEach(function (st, i) { if (ans[i] === st.a) cnt++; });
+          }
+          const pts = cnt === 1 ? 0.1 : (cnt === 2 ? 0.25 : (cnt === 3 ? 0.5 : (cnt === 4 ? 1.0 : 0)));
+          return { earned: pts, max: 1.0, fullOk: cnt === 4 };
+        }
+        const ok = checkNum(ans, q.ans);
+        return { earned: ok ? 0.25 : 0, max: 0.25, fullOk: ok };
+      }
+
+      function isAnswered(q, ans) {
+        if (q.type === 'p2') return ans && Object.keys(ans).length > 0;
+        return ans !== undefined && ans !== null && String(ans).trim() !== '';
+      }
+
+      function countAnswered(s) {
+        let c = 0;
+        s.questions.forEach(function (q, i) { if (isAnswered(q, s.answers[i])) c++; });
+        return c;
+      }
+
+      function openModal(title, bodyHtml, footHtml) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = bodyHtml;
+        document.getElementById('modal-foot').innerHTML = footHtml || '<button class="btn btn-secondary" data-action="close-modal">Đóng</button>';
+        document.getElementById('modal-bg').classList.add('open');
+      }
+
+      function closeModal() {
+        document.getElementById('modal-bg').classList.remove('open');
+      }
+
+      function openSettingsModal() {
+        const st = state.settings;
+        const secOpts = [1, 2, 3, 4, 5, 6, 8, 10].map(function (v) {
+          return '<option value="' + v + '" ' + (st.autoNextSec === v ? 'selected' : '') + '>' + v + 's</option>';
+        }).join('');
+        const body = ''
+          + '<div class="setting-row"><div><b>Tự chuyển câu (Luyện tập)</b><div class="muted small">Tự sang câu tiếp sau khi kiểm tra</div></div>'
+          + '<div class="row"><select id="set-autonext-sec" class="set-select">' + secOpts + '</select>'
+          + '<button class="toggle-btn ' + (st.autoNext ? 'on' : '') + '" data-action="toggle-set" data-val="autoNext">' + (st.autoNext ? 'BẬT' : 'TẮT') + '</button></div></div>'
+          + '<div class="setting-row"><div><b>Âm thanh phản hồi</b><div class="muted small">Web Audio API khi đúng/sai/mở khóa</div></div>'
+          + '<button class="toggle-btn ' + (st.sound ? 'on' : '') + '" data-action="toggle-set" data-val="sound">' + (st.sound ? 'BẬT' : 'TẮT') + '</button></div>'
+          + '<div class="setting-row"><div><b>Xáo trộn câu hỏi</b><div class="muted small">Áp dụng khi luyện chương hoặc rút ít câu</div></div>'
+          + '<button class="toggle-btn ' + (st.shuffleQ ? 'on' : '') + '" data-action="toggle-set" data-val="shuffleQ">' + (st.shuffleQ ? 'BẬT' : 'TẮT') + '</button></div>';
+        openModal('⚙ Cài đặt nhanh', body);
+      }
+
+      /*************************************************************************
+       * 7. SESSION MANAGEMENT (ZEN FOCUS MODE)
+       *************************************************************************/
+      function createSession(cfg) {
+        clearInterval(timerId);
+        clearTimeout(autoNextTimerId);
+        touchStreak();
+        const n = cfg.questions.length;
+        state.session = {
+          mode: cfg.mode,
+          examIdx: cfg.examIdx !== undefined ? cfg.examIdx : -1,
+          isRandom: !!cfg.isRandom,
+          title: cfg.title,
+          questions: cfg.questions,
+          index: 0,
+          answers: {},
+          checked: {},
+          qTime: new Array(n).fill(0),
+          timed: !!cfg.timed,
+          remSec: (cfg.durationMin || 50) * 60,
+          elapsedSec: 0,
+          combo: 0,
+          maxCombo: 0,
+          finished: false,
+          result: null
+        };
+        state.reviewFilter = 'all';
+
+        timerId = setInterval(function () {
+          const s = state.session;
+          if (!s || s.finished) { clearInterval(timerId); return; }
+          s.elapsedSec++;
+          s.qTime[s.index] = (s.qTime[s.index] || 0) + 1;
+          if (s.timed) {
+            s.remSec--;
+            if (s.remSec <= 0) {
+              clearInterval(timerId);
+              submitExam();
+              return;
+            }
+          }
+          const tEl = document.getElementById('zen-clock-txt');
+          if (tEl) {
+            const mainClock = s.timed ? fmtClock(s.remSec) : fmtClock(s.elapsedSec);
+            tEl.textContent = '⏱ ' + mainClock + ' · ' + s.qTime[s.index] + 's';
+          }
+        }, 1000);
+
+        render();
+        window.scrollTo(0, 0);
+      }
+
+      function goZen(delta) {
+        const s = state.session;
+        if (!s || s.finished) return;
+        clearTimeout(autoNextTimerId);
+        const next = s.index + delta;
+        if (next >= 0 && next < s.questions.length) {
+          s.index = next;
+          render();
+          window.scrollTo(0, 0);
+        }
+      }
+
+      function checkPractice() {
+        const s = state.session;
+        if (!s || s.finished || s.checked[s.index]) return;
+        const q = s.questions[s.index];
+        if (!isAnswered(q, s.answers[s.index])) {
+          showMicroToast('Bạn chưa chọn/nhập đáp án!', 'err');
+          return;
+        }
+        s.checked[s.index] = true;
+        const sc = scoreQuestion(q, s.answers[s.index]);
+        if (sc.fullOk) {
+          s.combo++;
+          if (s.combo > s.maxCombo) s.maxCombo = s.combo;
+          if (s.combo > state.bestCombo) state.bestCombo = s.combo;
+          markRight(q.id);
+          playSound('ok');
+          showMicroToast(OK_TOASTS[Math.floor(Math.random() * OK_TOASTS.length)], 'ok');
+        } else {
+          s.combo = 0;
+          markWrong(q.id);
+          playSound('err');
+          showMicroToast(ERR_TOASTS[Math.floor(Math.random() * ERR_TOASTS.length)], 'err');
+        }
+        saveStore();
+        render();
+
+        if (state.settings.autoNext && s.index < s.questions.length - 1) {
+          clearTimeout(autoNextTimerId);
+          autoNextTimerId = setTimeout(function () { goZen(1); }, (state.settings.autoNextSec || 2) * 1000);
+        }
+      }
+
+      function finalizeSession() {
+        const s = state.session;
+        if (!s || s.finished) return;
+        clearInterval(timerId);
+        clearTimeout(autoNextTimerId);
+        s.finished = true;
+
+        let earned = 0;
+        let maxPts = 0;
+        let answered = 0;
+        let fullCorrect = 0;
+        let curCombo = 0;
+        const chStat = {};
+
+        s.questions.forEach(function (q, i) {
+          const ans = s.answers[i];
+          const did = isAnswered(q, ans);
+          if (did) answered++;
+          const sc = scoreQuestion(q, ans);
+          earned += sc.earned;
+          maxPts += sc.max;
+
+          if (!chStat[q.ch]) chStat[q.ch] = { ok: 0, tot: 0 };
+          chStat[q.ch].tot++;
+
+          if (sc.fullOk) {
+            fullCorrect++;
+            chStat[q.ch].ok++;
+            curCombo++;
+            if (curCombo > s.maxCombo) s.maxCombo = curCombo;
+            if (did) markRight(q.id);
+          } else {
+            curCombo = 0;
+            if (did) markWrong(q.id);
+          }
+        });
+
+        const score10 = maxPts > 0 ? Math.round((earned / maxPts) * 1000) / 100 : 0;
+        const totalQ = s.questions.length;
+        const avgSec = totalQ > 0 ? Math.round(s.elapsedSec / totalQ) : 0;
+
+        let fastIdx = 0;
+        let slowIdx = 0;
+        for (let i = 1; i < s.qTime.length; i++) {
+          if (s.qTime[i] < s.qTime[fastIdx]) fastIdx = i;
+          if (s.qTime[i] > s.qTime[slowIdx]) slowIdx = i;
+        }
+
+        // Cập nhật stats & XP & Huy hiệu
+        state.totalAnswered += answered;
+        state.totalCorrect += fullCorrect;
+        state.totalTimeSec += s.elapsedSec;
+        if (s.maxCombo > state.bestCombo) state.bestCombo = s.maxCombo;
+        state.xp += fullCorrect * 10 + (score10 >= 8 ? 30 : 0);
+
+        state.badges.first = true;
+        if (state.bestCombo >= 5) state.badges.hot5 = true;
+        if (state.bestCombo >= 10) state.badges.unstoppable10 = true;
+        if (answered >= 10 && avgSec < 45 && score10 >= 7) state.badges.speed = true;
+        if (answered >= 20 && score10 >= 9) state.badges.pure9 = true;
+        if (state.totalAnswered >= 50) state.badges.grinder50 = true;
+        saveStore();
+
+        const reasons = [];
+        if (answered < 20) reasons.push('Làm dưới 20 câu (' + answered + ' câu)');
+        if (score10 >= 3.0 && score10 <= 6.0) reasons.push('Điểm rơi vào vùng 3.0 – 6.0 (' + score10.toFixed(2) + 'đ)');
+        const isMeme = reasons.length > 0;
+
+        s.result = {
+          score10: score10,
+          answered: answered,
+          totalQ: totalQ,
+          fullCorrect: fullCorrect,
+          avgSec: avgSec,
+          fastIdx: fastIdx,
+          slowIdx: slowIdx,
+          chStat: chStat,
+          isMeme: isMeme,
+          memeReason: reasons.join(' • ')
+        };
+
+        render();
+        window.scrollTo(0, 0);
+
+        if (isMeme) {
+          playSound('troll');
+        } else if (score10 >= 8.0 && answered >= 20) {
+          playSound('fanfare');
+          launchCrystalConfetti();
+        }
+      }
+
+      function submitExam() { finalizeSession(); }
+      function finishPractice() { finalizeSession(); }
+
+      /*************************************************************************
+       * 8. RENDER VIEWS
+       *************************************************************************/
+      function render() {
+        if (!state.unlocked) return;
+        const inZen = state.session !== null && !state.session.finished;
+        document.getElementById('app-header').classList.toggle('hidden', inZen);
+        document.getElementById('app-footer').classList.toggle('hidden', inZen);
+        document.getElementById('app-bnav').classList.toggle('hidden', inZen);
+
+        document.querySelectorAll('[data-tab]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === state.tab);
+        });
+
+        const root = document.getElementById('app-root');
+        if (state.session) {
+          if (state.session.finished) renderResult(root);
+          else renderZen(root);
+          return;
+        }
+        if (state.tab === 'exams') renderExams(root);
+        else if (state.tab === 'chapters') renderChapters(root);
+        else renderKnowledge(root);
+      }
+
+      function renderExams(root) {
+        const all = getAllQuestions();
+        const totalQ = all.length;
+        const scopePool = all.filter(function (q) { return state.randomScope === 'hk1' ? q.ch <= 4 : true; });
+        const maxP1 = scopePool.filter(function (q) { return q.type === 'p1'; }).length;
+        const maxP2 = scopePool.filter(function (q) { return q.type === 'p2'; }).length;
+        const maxP3 = scopePool.filter(function (q) { return q.type === 'p3'; }).length;
+
+        const avgSec = state.totalAnswered > 0 ? (state.totalTimeSec / state.totalAnswered).toFixed(1) + 's' : '—';
+        const rank = getRankInfo(state.xp);
+        const presets = [10, 15, 20, 28, 40, 50];
+        const randSp = splitCounts(state.examCount, maxP1, maxP2, maxP3, state.examStructure);
+        const randN = randSp.p1 + randSp.p2 + randSp.p3;
+        const randMins = calcExamMinutes(randN);
+        const rankNextText = rank.next ? ('Còn ' + (rank.next.min - state.xp) + ' XP lên Lv.' + rank.next.lv) : 'Đạt đỉnh 99.1% Pure!';
+
+        let html = '<div class="main-wrap stack">';
+
+        // Heisenberg Lab Rank
+        html += '<div class="rank-card">'
+          + '<div class="flask-wrap">' + buildFlaskSvg(rank.pct) + '</div>'
+          + '<div style="flex:1;min-width:0">'
+          + '<div class="row between wrap"><span class="badge badge-ok" style="margin:0">' + state.xp + ' XP</span><span class="muted small">' + rankNextText + '</span></div>'
+          + '<div class="h2" style="margin-top:4px">' + rank.cur.name + '</div>'
+          + '<div class="xp-bar"><div class="xp-fill" style="width:' + rank.pct + '%"></div></div>'
+          + '</div></div>';
+
+        // Trạm tiếp lửa Meme
+        html += '<div class="quote-card" data-action="next-quote">'
+          + '<div style="flex-shrink:0">' + SVG_HEISENBERG_ICON + '</div>'
+          + '<div class="quote-text">“' + MEME_QUOTES[state.quoteIdx % MEME_QUOTES.length] + '”</div>'
+          + '<button class="btn btn-secondary" style="min-height:34px;padding:6px 10px;font-size:12px" data-action="next-quote">🎲 Đổi câu</button>'
+          + '</div>';
+
+        // Stats + Huy hiệu
+        html += '<div class="grid-4">'
+          + '<div class="stat-box"><div class="stat-val">🔥 ' + state.streak + '</div><div class="stat-lbl">Chuỗi ngày học</div></div>'
+          + '<div class="stat-box"><div class="stat-val">⚡ ' + state.bestCombo + '</div><div class="stat-lbl">Kỷ lục chuỗi đúng</div></div>'
+          + '<div class="stat-box"><div class="stat-val">⏱ ' + avgSec + '</div><div class="stat-lbl">TB / 1 câu</div></div>'
+          + '<div class="stat-box"><div class="stat-val">📝 ' + state.totalAnswered + '</div><div class="stat-lbl">Số câu đã làm</div></div>'
+          + '</div>';
+
+        html += '<div class="badges-row">'
+          + BADGES_DEF.map(function (b) {
+            const on = !!state.badges[b.id];
+            return '<div class="mini-badge ' + (on ? 'unlocked' : '') + '" title="' + b.desc + '">'
+              + '<div class="mini-badge-ico">' + b.ico + '</div>'
+              + '<div class="mini-badge-name">' + b.name + '</div>'
+              + '</div>';
+          }).join('')
+          + '</div>';
+
+        // Chọn số lượng câu linh hoạt
+        html += '<div class="card stack" style="gap:10px">'
+          + '<div class="row between wrap"><div class="h3">🎯 Chọn số lượng câu</div><div class="muted small">Đang chọn: <b style="color:var(--accent)">' + state.examCount + ' câu</b> • Thi ~<b>' + calcExamMinutes(state.examCount) + ' phút</b></div></div>'
+          + '<div class="pill-row">'
+          + presets.map(function (n) {
+            return '<button class="pill ' + (state.examCount === n ? 'active' : '') + '" data-action="set-count" data-val="' + n + '">' + (n === 28 ? '28 (Chuẩn Sở)' : n + ' câu') + '</button>';
+          }).join('')
+          + '</div>'
+          + '<div class="row between wrap">'
+          + '<div class="row"><span class="muted small">Tùy chỉnh:</span><input id="custom-count-inp" type="number" min="1" max="' + totalQ + '" value="' + state.examCount + '" class="count-input" /><span class="muted small">/ ' + totalQ + ' câu</span></div>'
+          + '<div class="row"><button class="pill ' + (state.examStructure === 'all' ? 'active' : '') + '" data-action="set-struct" data-val="all">Đủ 3 phần</button><button class="pill ' + (state.examStructure === 'p1' ? 'active' : '') + '" data-action="set-struct" data-val="p1">Chỉ Trắc nghiệm</button></div>'
+          + '</div></div>';
+
+        // Trộn đề ngẫu nhiên
+        html += '<div class="card card-accent stack" style="gap:10px">'
+          + '<div class="row between wrap"><div><div class="h3">🎲 Trộn đề ngẫu nhiên (' + randN + ' câu)</div><div class="muted small">' + (state.examStructure === 'p1' ? 'Rút ' + randN + ' câu Trắc nghiệm' : randSp.p1 + ' TN + ' + randSp.p2 + ' Đ/S + ' + randSp.p3 + ' TLN') + ' • ' + randMins + ' phút</div></div>'
+          + '<div class="row"><button class="pill ' + (state.randomScope === 'hk1' ? 'active' : '') + '" data-action="set-scope" data-val="hk1">HK1 (Ch 1–4)</button><button class="pill ' + (state.randomScope === 'all5' ? 'active' : '') + '" data-action="set-scope" data-val="all5">Cả 5 Chương</button></div></div>'
+          + '<div class="row"><button class="btn btn-primary" data-action="start-random" data-mode="exam">Thi ' + randN + ' câu · ' + randMins + 'p</button><button class="btn btn-secondary" data-action="start-random" data-mode="practice">Luyện tập</button></div>'
+          + '</div>';
+
+        // 5 Đề chuẩn
+        html += '<div class="grid-2">'
+          + EXAMS.map(function (ex, exIdx) {
+            const cap = state.examStructure === 'p1' ? ex.part1.length : (ex.part1.length + ex.part2.length + ex.part3.length);
+            const effN = Math.min(state.examCount, cap);
+            const effM = calcExamMinutes(effN);
+            return '<div class="card ' + (ex.official ? 'card-official' : '') + ' stack" style="justify-content:space-between">'
+              + '<div>' + (ex.badge ? '<span class="badge ' + (ex.official ? 'badge-warn' : 'badge-blue') + '">' + ex.badge + '</span>' : '')
+              + '<div class="h3">' + ex.title + '</div><div class="muted small" style="margin-top:4px">' + ex.sub + '</div></div>'
+              + '<div class="row"><button class="btn ' + (ex.official ? 'btn-warn' : 'btn-primary') + '" style="flex:1" data-action="start-exam" data-idx="' + exIdx + '" data-mode="exam">Thi ' + effN + ' câu · ' + effM + 'p</button>'
+              + '<button class="btn btn-secondary" style="flex:1" data-action="start-exam" data-idx="' + exIdx + '" data-mode="practice">Luyện tập</button></div>'
+              + '</div>';
+          }).join('')
+          + '</div></div>';
+
+        root.innerHTML = html;
+      }
+
+      function renderChapters(root) {
+        const all = getAllQuestions();
+        let html = '<div class="main-wrap stack">';
+
+        html += '<div class="card row between wrap" style="border-color:rgba(239,68,68,0.4);background:rgba(239,68,68,0.06)">'
+          + '<div><div class="h3">🔁 Ôn lại câu từng làm sai (' + state.wrongIds.length + ' câu)</div><div class="muted small">Làm đúng câu nào sẽ tự động gỡ khỏi kho câu sai</div></div>'
+          + '<button class="btn btn-danger" data-action="start-wrong" ' + (state.wrongIds.length === 0 ? 'disabled' : '') + '>Luyện ngay</button>'
+          + '</div>';
+
+        html += '<div class="h2" style="margin-top:4px">6 Dạng bài trọng điểm</div><div class="grid-2">'
+          + FOCUS_TOPICS.map(function (ft, idx) {
+            const cnt = all.filter(function (q) { return q.tags && q.tags.indexOf(ft.tag) > -1; }).length;
+            return '<div class="card stack" style="justify-content:space-between">'
+              + '<div><div class="h3">' + ft.title + '</div><div class="muted small" style="margin-top:4px">' + ft.desc + '</div></div>'
+              + '<div class="row between"><span class="muted small">' + cnt + ' câu</span><button class="btn btn-primary" style="min-height:36px;padding:7px 12px" data-action="start-tag" data-idx="' + idx + '">Luyện dạng này</button></div>'
+              + '</div>';
+          }).join('')
+          + '</div>';
+
+        html += '<div class="h2" style="margin-top:4px">Luyện theo 5 Chương</div><div class="grid-2">'
+          + CHAPTERS.map(function (ch) {
+            const f = state.chFilter[ch.id] || 'all';
+            const pool = all.filter(function (q) { return q.ch === ch.id && (f === 'all' || q.type === f); });
+            const pills = [
+              { k: 'all', l: 'Tất cả' },
+              { k: 'p1', l: 'Trắc nghiệm' },
+              { k: 'p2', l: 'Đúng – Sai' },
+              { k: 'p3', l: 'Trả lời ngắn' }
+            ];
+            return '<div class="card stack">'
+              + '<div class="h3">' + ch.title + '</div>'
+              + '<div class="pill-row">'
+              + pills.map(function (p) {
+                return '<button class="pill ' + (f === p.k ? 'active' : '') + '" data-action="ch-filter" data-ch="' + ch.id + '" data-val="' + p.k + '">' + p.l + '</button>';
+              }).join('')
+              + '</div>'
+              + '<div class="row between"><span class="muted small">' + pool.length + ' câu sẵn sàng</span><button class="btn btn-primary" style="min-height:36px;padding:7px 14px" data-action="start-ch" data-ch="' + ch.id + '">Bắt đầu</button></div>'
+              + '</div>';
+          }).join('')
+          + '</div></div>';
+
+        root.innerHTML = html;
+      }
+
+      function renderKnowledge(root) {
+        const q = (state.knowledgeSearch || '').trim().toLowerCase();
+        const list = q
+          ? KNOWLEDGE_ACCORDION.filter(function (sec) {
+            return sec.title.toLowerCase().indexOf(q) > -1 || sec.html.replace(/<[^>]+>/g, ' ').toLowerCase().indexOf(q) > -1;
+          })
+          : KNOWLEDGE_ACCORDION;
+
+        let html = '<div class="main-wrap stack">'
+          + '<input id="k-search-inp" type="text" class="search-inp" value="' + (state.knowledgeSearch || '').replace(/"/g, '&quot;') + '" placeholder="🔍 Tìm nhanh kiến thức (vd: maltose, điện di, cryolite, đồng phân...)" />';
+
+        if (list.length === 0) {
+          html += '<div class="card muted" style="text-align:center">Không tìm thấy mục kiến thức phù hợp.</div>';
+        } else {
+          html += list.map(function (sec) {
+            const open = q ? true : state.openAcc === sec.id;
+            const chBtn = sec.chId
+              ? '<div style="margin-top:14px"><button class="btn btn-primary" data-action="start-ch" data-ch="' + sec.chId + '">⚡ Luyện ngay Chương ' + sec.chId + '</button></div>'
+              : '';
+            return '<div class="acc-item">'
+              + '<button class="acc-head" data-action="toggle-acc" data-val="' + sec.id + '"><span>' + sec.title + '</span><span class="acc-arrow">' + (open ? '▲' : '▼') + '</span></button>'
+              + (open ? '<div class="acc-body">' + sec.html + chBtn + '</div>' : '')
+              + '</div>';
+          }).join('');
+        }
+        html += '</div>';
+        root.innerHTML = html;
+
+        const inp = document.getElementById('k-search-inp');
+        if (inp) {
+          inp.addEventListener('input', function () {
+            state.knowledgeSearch = inp.value;
+            renderKnowledge(root);
+            const nextInp = document.getElementById('k-search-inp');
+            if (nextInp) {
+              nextInp.focus();
+              nextInp.setSelectionRange(nextInp.value.length, nextInp.value.length);
+            }
+          });
+        }
+      }
+
+      function renderZen(root) {
+        const s = state.session;
+        const q = s.questions[s.index];
+        const ans = s.answers[s.index];
+        const isChecked = !!s.checked[s.index];
+        const mainClock = s.timed ? fmtClock(s.remSec) : fmtClock(s.elapsedSec);
+        const streakCls = s.combo >= 10 ? 's10' : (s.combo >= 5 ? 's5' : '');
+
+        let bodyHtml = '<div class="zen-q">Câu ' + (s.index + 1) + '. ' + q.q + '</div>';
+        if (q.svg) bodyHtml += '<div class="svg-box">' + q.svg + '</div>';
+
+        if (q.type === 'p1') {
+          const letters = ['A', 'B', 'C', 'D'];
+          bodyHtml += '<div class="opt-list">'
+            + q.opts.map(function (opt, i) {
+              let cls = '';
+              if (isChecked) {
+                if (i === q.ans) cls = 'correct';
+                else if (ans === i) cls = 'wrong';
+              } else if (ans === i) {
+                cls = 'selected';
+              }
+              return '<button class="opt-btn ' + cls + '" data-action="pick-p1" data-idx="' + i + '" ' + (isChecked ? 'disabled' : '') + '>'
+                + '<span class="opt-key">' + letters[i] + '</span><span>' + opt + '</span></button>';
+            }).join('')
+            + '</div>';
+        } else if (q.type === 'p2') {
+          const labels = ['a)', 'b)', 'c)', 'd)'];
+          bodyHtml += '<div class="opt-list">'
+            + q.stmts.map(function (st, i) {
+              const u = ans && ans[i];
+              let rowCls = '';
+              if (isChecked) rowCls = (u === st.a) ? 'correct' : 'wrong';
+              return '<div class="tf-row ' + rowCls + '">'
+                + '<div class="tf-text"><b>' + labels[i] + '</b> ' + st.t + '</div>'
+                + '<div class="tf-btns">'
+                + '<button class="tf-btn ' + (u === true ? 'sel-t' : '') + '" data-action="pick-p2" data-idx="' + i + '" data-val="1" ' + (isChecked ? 'disabled' : '') + '>Đúng</button>'
+                + '<button class="tf-btn ' + (u === false ? 'sel-f' : '') + '" data-action="pick-p2" data-idx="' + i + '" data-val="0" ' + (isChecked ? 'disabled' : '') + '>Sai</button>'
+                + '</div></div>';
+            }).join('')
+            + '</div>';
+        } else {
+          let inpCls = '';
+          if (isChecked) inpCls = checkNum(ans, q.ans) ? 'correct' : 'wrong';
+          bodyHtml += '<input id="zen-p3-inp" type="text" class="p3-input ' + inpCls + '" value="' + (ans !== undefined ? String(ans).replace(/"/g, '&quot;') : '') + '" placeholder="Nhập kết quả bằng số (dùng . hoặc ,)..." ' + (isChecked ? 'disabled' : '') + ' />';
+          if (isChecked) bodyHtml += '<div class="muted small" style="margin-top:8px">Đáp án chuẩn: <b style="color:var(--ok)">' + q.ans + '</b></div>';
+        }
+
+        if (isChecked && q.exp) {
+          bodyHtml += '<div class="exp-box"><span class="exp-head">💡 Giải thích chi tiết</span>' + q.exp + '</div>';
+        }
+
+        const midBtn = s.mode === 'exam'
+          ? '<button class="btn btn-ok" data-action="confirm-submit">Nộp bài</button>'
+          : (isChecked
+            ? '<button class="btn btn-ok" data-action="finish-practice">Xem kết quả</button>'
+            : '<button class="btn btn-primary" data-action="check-practice">Kiểm tra</button>');
+
+        root.innerHTML = '<div class="zen-shell">'
+          + '<div class="zen-top">'
+          + '<div class="row">'
+          + '<button class="icon-btn" data-action="confirm-exit" title="Thoát">✕</button>'
+          + '<span>' + (s.index + 1) + ' / ' + s.questions.length + '</span>'
+          + '<span id="zen-clock-txt" class="zen-timer">⏱ ' + mainClock + ' · ' + (s.qTime[s.index] || 0) + 's</span>'
+          + (s.mode === 'practice' && s.combo >= 2 ? '<span class="zen-streak ' + streakCls + '">🔥 ' + s.combo + '</span>' : '')
+          + '</div>'
+          + '<div class="row">'
+          + '<button class="icon-btn" data-action="open-drawer" title="Danh sách câu">☰</button>'
+          + '<button class="icon-btn" data-action="open-settings" title="Cài đặt">⚙</button>'
+          + '</div>'
+          + '</div>'
+          + '<div class="zen-body">' + bodyHtml + '</div>'
+          + '<div class="zen-foot">'
+          + '<button class="btn btn-secondary" data-action="zen-prev" ' + (s.index === 0 ? 'disabled' : '') + '>← Trước</button>'
+          + midBtn
+          + '<button class="btn btn-secondary" data-action="zen-next" ' + (s.index === s.questions.length - 1 ? 'disabled' : '') + '>Tiếp →</button>'
+          + '</div></div>';
+
+        const p3Inp = document.getElementById('zen-p3-inp');
+        if (p3Inp) {
+          p3Inp.addEventListener('input', function () {
+            s.answers[s.index] = p3Inp.value;
+          });
+        }
+      }
+
+      function renderResult(root) {
+        const s = state.session;
+        const r = s.result;
+        const paceNote = r.avgSec <= 107 ? 'Đạt nhịp chuẩn (≤ 107s/câu)' : 'Hơi chậm (> 107s/câu)';
+
+        let html = '<div class="main-wrap stack">';
+
+        // Banner YOU GAY
+        if (r.isMeme) {
+          html += '<div class="meme-banner">'
+            + '<div class="meme-title">YOU GAY</div>'
+            + '<div class="meme-sub">Lý do: ' + r.memeReason + '</div>'
+            + '</div>';
+        } else if (r.score10 >= 8.0 && r.answered >= 20) {
+          html += '<div class="card" style="border-color:var(--ok);background:rgba(34,197,94,0.1);text-align:center">'
+            + '<div class="h2" style="color:#4ade80">💎 99.1% PURE — XUẤT SẮC!</div>'
+            + '<div class="muted small">Bạn làm ' + r.answered + ' câu và đạt ' + r.score10.toFixed(2) + ' điểm!</div>'
+            + '</div>';
+        }
+
+        // Tổng quan điểm & thời gian
+        html += '<div class="card stack">'
+          + '<div class="row between wrap"><div><div class="muted small">' + s.title + '</div><div class="h2" style="font-size:28px;color:var(--accent)">' + r.score10.toFixed(2) + ' / 10 điểm</div></div>'
+          + '<div class="row"><button class="btn btn-primary" data-action="retry-exam">Làm lại</button><button class="btn btn-secondary" data-action="tab" data-val="exams">Về trang chủ</button></div></div>'
+          + '<div class="grid-4">'
+          + '<div class="stat-box"><div class="stat-val">' + r.fullCorrect + '/' + r.totalQ + '</div><div class="stat-lbl">Đúng trọn vẹn</div></div>'
+          + '<div class="stat-box"><div class="stat-val">' + fmtClock(s.elapsedSec) + '</div><div class="stat-lbl">Tổng thời gian</div></div>'
+          + '<div class="stat-box"><div class="stat-val">' + r.avgSec + 's</div><div class="stat-lbl">' + paceNote + '</div></div>'
+          + '<div class="stat-box"><div class="stat-val">⚡ ' + s.maxCombo + '</div><div class="stat-lbl">Chuỗi đúng dài nhất</div></div>'
+          + '</div>'
+          + '<div class="muted small">Nhanh nhất: <b>Câu ' + (r.fastIdx + 1) + ' (' + s.qTime[r.fastIdx] + 's)</b> • Chậm nhất: <b>Câu ' + (r.slowIdx + 1) + ' (' + s.qTime[r.slowIdx] + 's)</b></div>'
+          + '</div>';
+
+        // Tỉ lệ đúng theo chương
+        const chKeys = Object.keys(r.chStat).sort();
+        html += '<div class="card stack"><div class="h3">Phân tích theo Chương</div><div class="grid-2">'
+          + chKeys.map(function (ch) {
+            const st = r.chStat[ch];
+            const pct = st.tot > 0 ? Math.round((st.ok / st.tot) * 100) : 0;
+            return '<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--border)"><span>Chương ' + ch + '</span><b>' + st.ok + '/' + st.tot + ' (' + pct + '%)</b></div>';
+          }).join('')
+          + '</div></div>';
+
+        // Bộ lọc xem lại
+        html += '<div class="row between wrap"><div class="h2">Xem lại bài làm</div>'
+          + '<div class="row">'
+          + '<button class="pill ' + (state.reviewFilter === 'all' ? 'active' : '') + '" data-action="rev-filter" data-val="all">Tất cả (' + r.totalQ + ')</button>'
+          + '<button class="pill ' + (state.reviewFilter === 'err' ? 'active' : '') + '" data-action="rev-filter" data-val="err">Chỉ câu sai (' + (r.totalQ - r.fullCorrect) + ')</button>'
+          + '</div></div>';
+
+        // Danh sách câu xem lại
+        const letters = ['A', 'B', 'C', 'D'];
+        html += s.questions.map(function (q, i) {
+          const sc = scoreQuestion(q, s.answers[i]);
+          if (state.reviewFilter === 'err' && sc.fullOk) return '';
+          let ansLine = '';
+          if (q.type === 'p1') {
+            const uTxt = s.answers[i] !== undefined ? letters[s.answers[i]] : 'Bỏ trống';
+            ansLine = 'Bạn chọn: <b>' + uTxt + '</b> • Đáp án: <b style="color:var(--ok)">' + letters[q.ans] + '. ' + q.opts[q.ans] + '</b>';
+          } else if (q.type === 'p2') {
+            const lbs = ['a', 'b', 'c', 'd'];
+            ansLine = q.stmts.map(function (st, si) {
+              const u = s.answers[i] && s.answers[i][si];
+              const uS = u === true ? 'Đ' : (u === false ? 'S' : '—');
+              const cS = st.a ? 'Đ' : 'S';
+              return lbs[si] + ') ' + uS + '/' + cS;
+            }).join(' | ') + ' (Điểm: ' + sc.earned + '/1.0)';
+          } else {
+            ansLine = 'Bạn nhập: <b>' + (s.answers[i] || 'Bỏ trống') + '</b> • Đáp án: <b style="color:var(--ok)">' + q.ans + '</b>';
+          }
+          return '<div class="rev-item ' + (sc.fullOk ? 'ok' : 'err') + ' stack" style="gap:6px">'
+            + '<div class="row between wrap"><b>Câu ' + (i + 1) + ' (Ch.' + q.ch + ')</b><span class="muted small">⏱ ' + (s.qTime[i] || 0) + 's</span></div>'
+            + '<div style="white-space:pre-line">' + q.q + '</div>'
+            + '<div class="small">' + ansLine + '</div>'
+            + (q.exp ? '<div class="exp-box" style="margin-top:4px">' + q.exp + '</div>' : '')
+            + '</div>';
+        }).join('');
+
+        html += '</div>';
+        root.innerHTML = html;
+      }
+
+      function openDrawerModal() {
+        const s = state.session;
+        const cells = s.questions.map(function (q, i) {
+          const done = isAnswered(q, s.answers[i]);
+          const cls = i === s.index ? 'cur' : (done ? 'done' : '');
+          return '<button class="q-cell ' + cls + '" data-action="jump-q" data-idx="' + i + '">' + (i + 1) + '</button>';
+        }).join('');
+        const foot = s.mode === 'exam'
+          ? '<button class="btn btn-secondary" data-action="close-modal">Đóng</button><button class="btn btn-ok" data-action="confirm-submit">Nộp bài</button>'
+          : '<button class="btn btn-secondary" data-action="close-modal">Đóng</button><button class="btn btn-ok" data-action="finish-practice">Xem kết quả</button>';
+        openModal('Chọn nhanh câu (' + s.questions.length + ' câu)', '<div class="q-grid">' + cells + '</div>', foot);
+      }
+
+      function startExamByIdx(idx, mode) {
+        const ex = EXAMS[idx];
+        if (!ex) return;
+        const sp = splitCounts(state.examCount, ex.part1.length, ex.part2.length, ex.part3.length, state.examStructure);
+        const p1Src = state.settings.shuffleQ && sp.p1 < ex.part1.length ? shuffle(ex.part1) : ex.part1;
+        const p2Src = state.settings.shuffleQ && sp.p2 < ex.part2.length ? shuffle(ex.part2) : ex.part2;
+        const p3Src = state.settings.shuffleQ && sp.p3 < ex.part3.length ? shuffle(ex.part3) : ex.part3;
+        const qs = []
+          .concat(p1Src.slice(0, sp.p1).map(function (q) { return Object.assign({}, q, { type: 'p1' }); }))
+          .concat(p2Src.slice(0, sp.p2).map(function (q) { return Object.assign({}, q, { type: 'p2' }); }))
+          .concat(p3Src.slice(0, sp.p3).map(function (q) { return Object.assign({}, q, { type: 'p3' }); }));
+        createSession({
+          mode: mode,
+          examIdx: idx,
+          isRandom: false,
+          title: ex.title + ' (' + qs.length + ' câu)',
+          questions: qs,
+          timed: mode === 'exam',
+          durationMin: calcExamMinutes(qs.length)
+        });
+      }
+
+      function startRandom(mode) {
+        const all = getAllQuestions().filter(function (q) {
+          return state.randomScope === 'hk1' ? q.ch <= 4 : true;
+        });
+        const p1All = all.filter(function (q) { return q.type === 'p1'; });
+        const p2All = all.filter(function (q) { return q.type === 'p2'; });
+        const p3All = all.filter(function (q) { return q.type === 'p3'; });
+        const sp = splitCounts(state.examCount, p1All.length, p2All.length, p3All.length, state.examStructure);
+        const qs = []
+          .concat(shuffle(p1All).slice(0, sp.p1))
+          .concat(shuffle(p2All).slice(0, sp.p2))
+          .concat(shuffle(p3All).slice(0, sp.p3));
+        createSession({
+          mode: mode,
+          examIdx: -1,
+          isRandom: true,
+          title: 'Đề trộn ' + (state.randomScope === 'hk1' ? 'HK1' : '5 Chương') + ' (' + qs.length + ' câu)',
+          questions: qs,
+          timed: mode === 'exam',
+          durationMin: calcExamMinutes(qs.length)
+        });
+      }
+
+      /*************************************************************************
+       * 9. EVENT DELEGATION & KEYBOARD SHORTCUTS
+       *************************************************************************/
+      document.addEventListener('click', function (e) {
+        const el = e.target.closest('[data-action]');
+        if (!el) return;
+        const act = el.getAttribute('data-action');
+
+        if (act === 'close-modal-bg') { if (e.target === el) closeModal(); return; }
+        if (act === 'close-modal') { closeModal(); return; }
+        if (act === 'open-settings') { openSettingsModal(); return; }
+        if (act === 'lock-app') { lockApp(); return; }
+
+        if (act === 'tab') {
+          state.tab = el.getAttribute('data-val');
+          state.session = null;
+          clearInterval(timerId);
+          clearTimeout(autoNextTimerId);
+          render();
+          window.scrollTo(0, 0);
+          return;
+        }
+
+        if (act === 'next-quote') {
+          state.quoteIdx = (state.quoteIdx + 1) % MEME_QUOTES.length;
+          render();
+          return;
+        }
+
+        if (act === 'set-count') {
+          const totalQ = getAllQuestions().length;
+          state.examCount = Math.max(1, Math.min(totalQ, parseInt(el.getAttribute('data-val'), 10) || 28));
+          render();
+          return;
+        }
+
+        if (act === 'set-struct') { state.examStructure = el.getAttribute('data-val'); render(); return; }
+        if (act === 'set-scope') { state.randomScope = el.getAttribute('data-val'); render(); return; }
+        if (act === 'start-random') { startRandom(el.getAttribute('data-mode')); return; }
+        if (act === 'start-exam') { startExamByIdx(parseInt(el.getAttribute('data-idx'), 10), el.getAttribute('data-mode')); return; }
+
+        if (act === 'ch-filter') {
+          state.chFilter[el.getAttribute('data-ch')] = el.getAttribute('data-val');
+          render();
+          return;
+        }
+
+        if (act === 'start-ch') {
+          const chId = parseInt(el.getAttribute('data-ch'), 10);
+          const f = state.chFilter[chId] || 'all';
+          let pool = getAllQuestions().filter(function (q) { return q.ch === chId && (f === 'all' || q.type === f); });
+          if (state.settings.shuffleQ) pool = shuffle(pool);
+          if (!pool.length) { showMicroToast('Chưa có câu hỏi cho mục này', 'err'); return; }
+          createSession({ mode: 'practice', title: 'Luyện Chương ' + chId, questions: pool, timed: false });
+          return;
+        }
+
+        if (act === 'start-tag') {
+          const ft = FOCUS_TOPICS[parseInt(el.getAttribute('data-idx'), 10)];
+          if (!ft) return;
+          let pool = getAllQuestions().filter(function (q) { return q.tags && q.tags.indexOf(ft.tag) > -1; });
+          if (state.settings.shuffleQ) pool = shuffle(pool);
+          if (!pool.length) { showMicroToast('Chưa có câu hỏi cho dạng này', 'err'); return; }
+          createSession({ mode: 'practice', title: ft.title, questions: pool, timed: false });
+          return;
+        }
+
+        if (act === 'start-wrong') {
+          const pool = shuffle(getAllQuestions().filter(function (q) { return state.wrongIds.indexOf(q.id) > -1; }));
+          if (!pool.length) { showMicroToast('Không còn câu sai nào!', 'ok'); return; }
+          createSession({ mode: 'practice', title: 'Ôn câu từng làm sai', questions: pool, timed: false });
+          return;
+        }
+
+        if (act === 'toggle-acc') {
+          const id = el.getAttribute('data-val');
+          state.openAcc = state.openAcc === id ? '' : id;
+          render();
+          return;
+        }
+
+        if (act === 'toggle-set') {
+          const k = el.getAttribute('data-val');
+          state.settings[k] = !state.settings[k];
+          saveStore();
+          openSettingsModal();
+          return;
+        }
+
+        if (act === 'pick-p1') {
+          const s = state.session;
+          if (!s || s.checked[s.index]) return;
+          s.answers[s.index] = parseInt(el.getAttribute('data-idx'), 10);
+          render();
+          return;
+        }
+
+        if (act === 'pick-p2') {
+          const s = state.session;
+          if (!s || s.checked[s.index]) return;
+          const si = parseInt(el.getAttribute('data-idx'), 10);
+          if (!s.answers[s.index]) s.answers[s.index] = {};
+          s.answers[s.index][si] = el.getAttribute('data-val') === '1';
+          render();
+          return;
+        }
+
+        if (act === 'check-practice') { checkPractice(); return; }
+        if (act === 'zen-prev') { goZen(-1); return; }
+        if (act === 'zen-next') { goZen(1); return; }
+        if (act === 'open-drawer') { openDrawerModal(); return; }
+
+        if (act === 'jump-q') {
+          if (state.session) {
+            state.session.index = parseInt(el.getAttribute('data-idx'), 10);
+            closeModal();
+            render();
+          }
+          return;
+        }
+
+        if (act === 'confirm-exit') {
+          openModal('Thoát phiên làm bài?', 'Tiến độ phiên hiện tại sẽ không được lưu.', '<button class="btn btn-secondary" data-action="close-modal">Ở lại</button><button class="btn btn-danger" data-action="exit-zen">Thoát</button>');
+          return;
+        }
+
+        if (act === 'exit-zen') {
+          closeModal();
+          clearInterval(timerId);
+          clearTimeout(autoNextTimerId);
+          state.session = null;
+          render();
+          return;
+        }
+
+        if (act === 'confirm-submit') {
+          const s = state.session;
+          if (!s) return;
+          const done = countAnswered(s);
+          openModal('Nộp bài thi?', 'Bạn đã làm <b>' + done + ' / ' + s.questions.length + '</b> câu. Xác nhận nộp bài và chấm điểm?', '<button class="btn btn-secondary" data-action="close-modal">Làm tiếp</button><button class="btn btn-ok" data-action="do-submit">Nộp bài</button>');
+          return;
+        }
+
+        if (act === 'do-submit') { closeModal(); submitExam(); return; }
+        if (act === 'finish-practice') { closeModal(); finishPractice(); return; }
+
+        if (act === 'retry-exam') {
+          const s = state.session;
+          if (!s) return;
+          if (s.isRandom) startRandom('exam');
+          else if (s.examIdx >= 0) startExamByIdx(s.examIdx, 'exam');
+          else {
+            state.session = null;
+            render();
+          }
+          return;
+        }
+
+        if (act === 'rev-filter') {
+          state.reviewFilter = el.getAttribute('data-val');
+          render();
+          return;
+        }
+      });
+
+      document.addEventListener('change', function (e) {
+        if (e.target && e.target.id === 'custom-count-inp') {
+          const totalQ = getAllQuestions().length;
+          state.examCount = Math.max(1, Math.min(totalQ, parseInt(e.target.value, 10) || 28));
+          render();
+        } else if (e.target && e.target.id === 'set-autonext-sec') {
+          state.settings.autoNextSec = parseInt(e.target.value, 10) || 2;
+          saveStore();
+        }
+      });
+
+      window.addEventListener('keydown', function (e) {
+        if (!state.unlocked) return;
+        const s = state.session;
+        if (!s || s.finished || document.getElementById('modal-bg').classList.contains('open')) return;
+        const q = s.questions[s.index];
+        if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+          if (e.key === 'Enter' && q.type === 'p3') {
+            e.preventDefault();
+            if (s.mode === 'practice' && !s.checked[s.index]) checkPractice();
+            else goZen(1);
+          }
+          return;
+        }
+        const k = e.key.toLowerCase();
+        if (q.type === 'p1' && !s.checked[s.index]) {
+          if (k === 'a' || k === '1') { s.answers[s.index] = 0; render(); }
+          else if (k === 'b' || k === '2') { s.answers[s.index] = 1; render(); }
+          else if (k === 'c' || k === '3') { s.answers[s.index] = 2; render(); }
+          else if (k === 'd' || k === '4') { s.answers[s.index] = 3; render(); }
+        }
+        if (e.key === 'Enter' && s.mode === 'practice' && !s.checked[s.index]) {
+          e.preventDefault();
+          checkPractice();
+        } else if (e.key === 'ArrowRight') goZen(1);
+        else if (e.key === 'ArrowLeft') goZen(-1);
+      });
+
+      // Khởi tạo
+      loadStore();
+      state.quoteIdx = Math.floor(Math.random() * MEME_QUOTES.length);
+      lockInput.focus();
+    });
+  </script>
+</body>
+</html>
